@@ -21,18 +21,47 @@ class FeeRateTests(unittest.TestCase):
     def test_fee_type_absent_costs_nothing(self):
         self.assertEqual(trader.fee_rate({'feesEnabled': True, 'feeType': None}), 0.0)
 
-    def test_known_fee_types_map_to_documented_rates(self):
-        for fee_type, rate in (('politics_fees', 0.04),
-                               ('finance_prices_fees', 0.04),
-                               ('sports_fees_v2', 0.05)):
+    def test_market_fee_schedule_rate_is_authoritative(self):
+        # Gamma payloads observed 2026-12-01: the per-market `feeSchedule.rate`
+        # is the rate the exchange charges, whatever the `feeType` label says.
+        for fee_type, rate in (('zero_fees', 0),
+                               ('culture_fees', 0.01),
+                               ('politics_fees', 0.01),
+                               ('politics_elections_fees', 0.05),
+                               ('finance_prices_fees', 0.05),
+                               ('tech_fees', 0.05)):
+            with self.subTest(fee_type=fee_type):
+                market = {'feesEnabled': True, 'feeType': fee_type,
+                          'feeSchedule': {'exponent': 1, 'rate': rate, 'takerOnly': True}}
+                self.assertEqual(trader.fee_rate(market), rate)
+
+    def test_without_schedule_known_fee_types_map_to_published_rates(self):
+        # docs.polymarket.com/trading/fees, read 2026-12-01.
+        for fee_type, rate in (('zero_fees', 0.0),
+                               ('politics_fees', 0.01),
+                               ('politics_elections_fees', 0.05),
+                               ('finance_prices_fees', 0.05),
+                               ('sports_fees_v2', 0.05),
+                               ('culture_fees', 0.01),
+                               ('tech_fees', 0.05)):
             with self.subTest(fee_type=fee_type):
                 self.assertEqual(
                     trader.fee_rate({'feesEnabled': True, 'feeType': fee_type}), rate)
 
+    def test_malformed_schedule_falls_back_to_the_label(self):
+        for schedule in ({'rate': None}, {'rate': 'x'}, {'rate': -0.01}, {'rate': True}, 'bad'):
+            with self.subTest(schedule=schedule):
+                self.assertEqual(trader.fee_rate({'feesEnabled': True, 'feeType': 'tech_fees',
+                                                  'feeSchedule': schedule}), 0.05)
+
     def test_unknown_fee_type_fails_expensive(self):
-        # Never under-charge an unrecognised category: assume the dearest rate.
+        # Never under-charge an unrecognised category: assume the dearest published rate.
         self.assertEqual(
-            trader.fee_rate({'feesEnabled': True, 'feeType': 'mystery_fees'}), 0.07)
+            trader.fee_rate({'feesEnabled': True, 'feeType': 'mystery_fees'}), 0.05)
+
+    def test_fees_disabled_wins_over_schedule(self):
+        self.assertEqual(trader.fee_rate({'feesEnabled': False, 'feeType': 'tech_fees',
+                                          'feeSchedule': {'rate': 0.05}}), 0.0)
 
 
 class FeeAmountTests(unittest.TestCase):

@@ -85,6 +85,7 @@ def fetch_candidates(horizon_days=45, min_liquidity=20000, max_spread=0.03,
                     "spread": spread, "liquidity": round(liq),
                     "volume24hr": round(v24), "condition_id": m.get("conditionId"),
                     "feesEnabled": m.get("feesEnabled"), "feeType": m.get("feeType"),
+                    "feeSchedule": m.get("feeSchedule"),
                     "description": (m.get("description") or "")[:300],
                 })
             except (ValueError, TypeError, KeyError):
@@ -126,23 +127,47 @@ def _entry_and_pnl_factors(side, best_bid, best_ask):
 # https://docs.polymarket.com/polymarket-learn/trading/fees — takers only, makers
 # never, and nothing on winnings. Every bet here crosses the spread, so every bet
 # is a taker; hold-to-resolution means the entry leg is the only one charged.
-# The rate is PER MARKET, not global: Gamma's `feesEnabled`/`feeType` say which
-# schedule applies, and whole categories (geopolitics) are fee-free. Six of the
-# first fourteen resolved bets paid nothing at all.
+# The rate is PER MARKET, not global. Gamma's `feeSchedule.rate` is the rate the
+# exchange charges on that market and is authoritative; `feeType` is only a label
+# (e.g. `zero_fees` carries rate 0). Whole categories (geopolitics) are fee-free.
+# The label table below is the fallback for payloads without a usable schedule,
+# from https://docs.polymarket.com/trading/fees (read 2026-12-01).
 FEE_RATES = {
-    "politics_fees": 0.04,
-    "finance_prices_fees": 0.04,
+    "zero_fees": 0.0,
+    "politics_fees": 0.01,
+    "politics_elections_fees": 0.05,
+    "economics_fees": 0.01,
+    "finance_prices_fees": 0.05,
     "sports_fees_v2": 0.05,
+    "crypto_fees_v2": 0.01,
+    "crypto_btc_5m_15m_fees": 0.05,
+    "culture_fees": 0.01,
+    "tech_fees": 0.05,
 }
-# An unrecognised schedule is charged at the dearest published rate (crypto, 0.07)
+# An unrecognised label without a schedule is charged at the dearest published rate
 # rather than waved through at zero: a fee model may only ever overstate cost.
-FEE_RATE_UNKNOWN = 0.07
+FEE_RATE_UNKNOWN = 0.05
+
+
+def _schedule_rate(market):
+    schedule = market.get("feeSchedule")
+    if not isinstance(schedule, dict):
+        return None
+    rate = schedule.get("rate")
+    if isinstance(rate, bool) or not isinstance(rate, (int, float)):
+        return None
+    if not 0 <= rate < 1:
+        return None
+    return float(rate)
 
 
 def fee_rate(market):
     """Taker fee rate for a Gamma market payload. 0.0 when fees are off."""
     if not market.get("feesEnabled"):
         return 0.0
+    scheduled = _schedule_rate(market)
+    if scheduled is not None:
+        return scheduled
     fee_type = market.get("feeType")
     if not fee_type:
         return 0.0

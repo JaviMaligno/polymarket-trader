@@ -450,7 +450,8 @@ def _record_proposal(p, state_path):
            'best_bid': float(fresh['bestBid']), 'best_ask': float(fresh['bestAsk']),
            'spread': float(fresh['bestAsk']) - float(fresh['bestBid']),
            # Fee schedule comes from the SAME fresh payload as the quote it prices.
-           'feesEnabled': fresh.get('feesEnabled'), 'feeType': fresh.get('feeType')}
+           'feesEnabled': fresh.get('feesEnabled'), 'feeType': fresh.get('feeType'),
+           'feeSchedule': fresh.get('feeSchedule')}
     bet = trader._build_bet(mkt, p['side'], p['p_hat_yes'], p['rationale'], p['stake'], p['confidence'])
     bet.update(risk_group=group, event_ids=event_ids(fresh), run_id=state['run_id'],
                evidence=p, review=review, reviewed_edge=round(edge, 6),
