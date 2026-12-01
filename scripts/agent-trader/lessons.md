@@ -1674,3 +1674,40 @@ Note on Bet 19: the same Spider-Man figure carries the whole thesis, from one ou
 **Proposed rules:** For "top grossing of year" markets, check the calendar-year/domestic scope in the criterion first: a late-December release has only days in-window; compare with the incumbent leader's in-window gross (Bet 19).
 
 **Running record:** 19 bets, 10-7 resolved, 2 open (Bet 18 NO on 6831495 at 0.670; Bet 19 NO on 678416 at 0.880; $50 at risk); P&L net -$60.66; bankroll $939.34 before either resolves; 1 bet placed in Run 31.
+
+## Run 32 — 2026-12-01 (zero new bets; two open positions; thin run)
+
+State: `summary`: 19 bets, 10-7 resolved, P&L -$60.66, bankroll $939.34, 2 open. `positions` (this run):
+- Bet 18, NO on 6831495: entry(held) 0.670, mark(held) 0.145, delta(held) -0.525, edge@entry +0.130, if won +12.31, if lost -25.00 (bankroll 951.65 / 914.34). `history --open`: created 2026-11-08, max 0.855 (Dec 1), min 0.235 (Nov 22), entry-day YES 0.335.
+- Bet 19, NO on 678416: entry(held) 0.880, mark(held) 0.829, delta(held) -0.051, edge@entry +0.100, if won +3.20, if lost -25.21 (bankroll 942.54 / 914.13). Path: created 2025-11-12, max 0.345, min 0.035, entry-day YES 0.121, latest 0.171.
+
+**Bet 18 checklist.** (1) The marginal buyer sees no US strike on Iranian soil since Nov 17: CBS live (Nov 30, opened) lists only CENTCOM destroying an Iranian mine-laying drone vessel in Hormuz (sea, not soil), Trump asking Israel to delay strikes until a new Israeli government exists, no talks, no formal ceasefire. (2) The Nov 17 strike was priced at entry. (3) A quiet window from Nov 18 satisfies the 14 days; my remaining NO path is a strike that qualifies, which I cannot find. (4) Thesis materially weakened; falsified if the market resolves YES. Not resolved yet (`evaluate` shows it open).
+
+**Bet 19 checklist.** (1) Marginal buyer: Doomsday tracking ($270M opening per ABC) lifted the price 0.121 to 0.171; nothing new on the calendar-year cap. (2) Tracking news was largely in the price at entry. (3) Criterion needs ~Spider-Man's calendar total in 14 days; unchanged. (4) Unchanged; falsified if Doomsday is on course for several hundred million by Dec 25 and Spider-Man's BOM figure is much lower than the single outlet I relied on.
+
+**Declined (receipts recorded):**
+- Next Israeli government sworn in by Dec 6 (7350592, NO eff. entry 0.8356, fee 0.04). Read all 4 paragraphs. JPost/ToI (opened): Eisenkot has 48 seats, 55 with UTJ, outside Arab support; mandate to Dec 6, extendable to Dec 20; Ynet (Nov 29): target swearing-in Mon Dec 7; Al Jazeera: Bennett and conscription disputes unresolved. My YES 0.10, conservative 0.13, conservative edge +0.034: below threshold. Price path 0.375 -> 0.44 -> 0.175 already reflects the slip from Dec 2.
+- Netanyahu out by end 2026 (567688, YES 0.80/0.81). Read 3 paragraphs; an announced resignation counts. Same sources; YES 0.78-0.82 matches price; NO conservative edge -0.02. Declined.
+- US announces end of Iranian blockade by Dec 31 (3128886, NO eff. 0.868). CBS live only; criterion not fully read. Conservative edge +0.012. Declined; same risk group as Bet 18.
+- Mamdani TIME Person of the Year (2363844) and Kimberly Powell removal (6975336): headline/odds-page level only, no criterion read, insufficient evidence, null estimates.
+- Not researched: Ornn price markets, Bitcoin ladders, Spider-Man top grosser (same underlying as Bet 19), Iran airspace, Russia-EU.
+
+**Process:** about 9 searches and 12 pages opened (Reuters, Haaretz, Hill, NPR failed). This does NOT meet the six-candidate depth bar; four of the five declines rest on a single Israel-government source cluster. The Israel-government sibling set (6935423 Dec 15 at 0.61) was not examined; I did not analyse it.
+
+**Proposed rules:** None.
+
+**Running record:** 19 bets, 10-7 resolved, 2 open ($50 at risk); P&L net -$60.66; bankroll $939.34; no bets placed in Run 32.
+
+### Continued research
+
+Pages opened with content in this continuation: TechCrunch (Riemann), shattered.io (two pages), Fox News (Russia/Italy), Pravda (Polish security chief), Responsible Statecraft (NATO drones), Times of Israel (Israeli strike timing). Not opened: MLQ (403), CNN (451). Receipts recorded for each.
+
+- **AI lab announces Riemann Hypothesis solution in 2026 (4418549, YES eff. 0.537, fee rate 0.07).** Read all 4 paragraphs: only an official lab announcement presenting the solution as the lab's own work qualifies; outside researchers don't. TechCrunch: Levent Alpoge, an Anthropic mathematician, claimed a Lean-checked proof Nov 20 on his own site, "not an official lab announcement"; shattered.io: no Anthropic press release, no peer review, a rival human draft exists. The market stayed open after Nov 20, so it was not read as qualifying. Price peaked 0.785 (Nov 22), now 0.525. Whether an official announcement follows is a judgement I cannot price, and Anthropic is my developer. Declined with null estimates (uncertainty).
+- **Russia military action against an EU state by Dec 31 (4713962, NO eff. 0.868).** Read all paragraphs. Responsible Statecraft and Pravda: three Kh-101 missiles entered Polish airspace Nov 20 and crashed during an attack on Ukraine; the criterion excludes such munitions unless directed at an EU target. Fox: only warnings. My YES 0.12 vs price 0.143; conservative NO edge -0.008. Declined.
+- **Israel x Iran ceasefire through Dec 15 (6367369, YES eff. 0.86, fee-free).** Read all paragraphs; qualifying action is a strike impacting the other's territory. Times of Israel (Nov 30): Trump opposes an Israeli strike until a new Israeli government exists, a White House official warns a unilateral strike would end the relationship. Price rose 0.355 (Oct 30, truncated window start) to 0.88 (Nov 29), now 0.855. My 0.86-0.89 matches the price; conservative edge 0.000. Declined; same risk group as Bet 18.
+
+**Process:** this run totals about 13 searches and 19 pages opened with content. Still not the six-candidate depth for most declines; Israel-government sources dominate.
+
+**Proposed rules:** None.
+
+**Running record:** 19 bets, 10-7 resolved, 2 open (Bet 18 NO on 6831495 at 0.670; Bet 19 NO on 678416 at 0.880; $50 at risk); P&L net -$60.66; bankroll $939.34; no bets placed in Run 32.
