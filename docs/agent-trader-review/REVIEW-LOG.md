@@ -12,65 +12,74 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-01 (cloud routine, backup schedule Tue 03:00 UTC — the Mon 2026-11-30 run does not exist yet)._
-
-- **⚠ Mon 2026-11-30 scheduled run missing:** at 03:10 UTC on 12-01 (~14 h after the cron)
-  GitHub had created no run of any workflow since 11-26; workflow `active`. Not dispatched
-  (see Histórico 12-01). The 2nd-of-month catch-up (12-02) will research on its own because
-  the last research run (11-26) is 6 d old (>4).
+_Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-30 cron, Run 32)._
 
 - **Record:** 19 bets, 17 resolved, 10-7, P&L −$60.66, bankroll $939.34, verdict `too_few`
   (mean −$3.57/bet, CI [−12.54, +5.52]). **2 open ($50):**
   - Bet 18, NO on 6831495 (US x Iran Effective Ceasefire by Nov 22) at 0.670, p̂ YES 0.20;
-    if won +$12.31, if lost −$25. Gamma 11-26: closed=False, YES 0.615. No US strike on
-    Iranian soil reported since 11-17 (agent, Run 31): heading to a loss.
+    if won +$12.31, if lost −$25. Gamma 12-01: closed=False, YES 0.855. The only new US strike
+    (11-30) hit a mine-laying drone, not Iranian land (agent, Run 32): heading to a loss.
   - Bet 19, NO on 678416 (Avengers: Doomsday top domestic calendar gross 2026) at 0.880,
-    fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Criterion re-read
-    on Gamma: Box Office Mojo calendar gross, only 2026 dates count (Doomsday opens 12-18).
-    Spider-Man: Brand New Day ≈$923M domestic by 09-08 (Gulf News, independent of the
-    agent's Collider source), so the thesis holds on two sources.
-- **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC (runs start
-  ~22:00-01:00 UTC). Depth floor still needs the resumed pass every run; Run 31's first pass
-  was the thinnest yet (4 pages, only the open position) and the resume did all candidate work.
-- **Funnel:** Run 31: 7 in coverage (6 candidates + the open position), 5 declines (2 below
-  threshold, 2 insufficient evidence, 1 below threshold with unreliable data), 1 proposal,
-  1 bet. Runs since 11-02: 9, bets 2.
-- **Forecast scoring (#356):** 18 forecasts, 1 resolved, 1 story, `collecting`. Clusters:
-  Iran war (incl. Netanyahu), Taiwan elections, Trump personnel, Nvidia/Huang, Spain
-  election, Russia-Ukraine. Ornn B200 (7277636) is a singleton.
-- **Agreed window:** November observation window ends **2026-11-30**. No threshold change before.
-- **Cloud network:** Gamma 200 from the routine (2026-11-26).
+    fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-01 YES 0.171.
+- **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. GitHub delays
+  grew: Run 32 started 03:45 UTC on Tue (~14.6 h late), after the 03:00 backup review.
+  First pass 9 pages, resume to 16.
+- **Funnel:** Run 32: 8 candidates, 8 declines (5 below threshold, 2 insufficient evidence,
+  1 uncertainty), 0 proposals, audit complete. Since receipts began (11-16, 5 runs): 37
+  declines, 26 numerical, conservative edge max +0.034; only 3 in [0.02, 0.05), none ≥0.05.
+  Runs since 11-02: 10, bets 2 (≈0.5 bets/week).
+- **Forecast scoring (#356):** 21 forecasts, 6 resolved, 3 stories, Brier agent 0.2735 vs market
+  0.2892 (diff −0.016, 97.5 % CI [−0.033, +0.039]), `collecting` (first look at 50 / 25 stories).
+  Clusters: Iran war (incl. Netanyahu, Israeli government, Israel-Iran ceasefire), Taiwan
+  elections, Trump personnel, Nvidia/Huang (incl. Powell), Spain election, Russia-Ukraine
+  (incl. Russia vs EU). Singletons: 7277636 Ornn, 2363844 TIME POY, 4418549 Riemann.
+- **Agreed window:** the November window closed 2026-11-30. Decision put to the operator in the
+  12-01 (chained) email with numbers; nothing changes until they answer.
+- **Fees:** `feeType` values not in `FEE_RATES` (`zero_fees`, `culture_fees`, `tech_fees`,
+  `politics_elections_fees`) are charged 0.07 by design (overstate only). `zero_fees` at 0.07
+  looks wrong; it changed no decision so far. Operator question (it moves the entry bar).
+- **Cloud network:** Gamma 200 from the routine (2026-12-01).
 
 ### ⏰ Pendientes
 
-1. **Bet 18 (6831495):** if no US strike on Iranian land, the 14-day window that began on
-   11-18 completes ~12-01 → settles YES (a loss) ~12-04. Check with `evaluate` on a snapshot
-   once Gamma shows closed (12-01: closed=False, YES 0.845); post-mortem thesis vs risk (the agent already flagged the
-   weakening in Runs 30-31, so a loss would be seen-coming, not a blind miss).
-2. **2026-11-30 decision (window close):** raised in the 12-01 email without the Mon run;
-   the review after the next real run re-brings, with numbers: (a) the implicit bar tightening (#355: ≥0.05 over
-   `conservative_p_yes`, effective ≈0.09 over p̂, while `RESEARCH-MONITORING.md` says 5 %);
-   (b) bet rate, 2 bets in 9 runs; (c) widen candidates vs relax the bar vs move to
-   forecast-only scoring; (d) first-pass depth (7, 7, 6, 9, 4 pages): the resume carries the
-   research. Operator decision; nothing is touched before then.
-3. **Taiwan forecasts:** 12-01 snapshot `update` resolved 5 (3580932 YES, 3580994 YES,
-   3580995 NO, 3581102 NO, 5336560 NO) → 6 resolved, 3 stories, Brier agent 0.2735 vs market
-   0.2892, `collecting`. Not committed by the review (the run commits outcomes): check the
-   next run did. 3581389, 3581449, 3581450, 814612 still open.
+1. **Bet 18 (6831495):** 14-day window from 11-18 ends ~12-02 → settles YES (loss) ~12-04.
+   Run `evaluate` on a snapshot once Gamma shows closed; post-mortem: seen-coming (agent
+   flagged it in Runs 30-32), not a blind miss.
+2. **Window decision (operator):** asked 12-01. Recommendation: keep the 0.05 bar (relaxing
+   to 0.02 would have added ≤3 bets in 5 runs); treat forecast scoring as the headline metric;
+   if anything, widen candidate diversity (stories 3/25 is the bottleneck). Wait for answer.
+3. **`zero_fees` rate (operator):** asked 12-01. On "sí": PR mapping `zero_fees` → 0.0 with a test.
 4. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
-5. **Open position in coverage:** Run 31 listed 6831495 (held, not a candidate) in its
-   coverage packet without a receipt, which alone made `audit_complete=False` and put
-   "DECISION AUDIT INCOMPLETE" in the run email subject. Agent misclassification, not a
-   harness bug (prompt: coverage = candidates researched). If it repeats, exclude markets
-   with an open bet at run start from `unlogged` in `decision_audit.snapshot` (a report fix,
-   inside Authority).
+5. **Open position in coverage:** not repeated in Run 32 (audit complete). Close if Run 33 is
+   also clean.
 6. **Proposed rule from Run 31** (calendar-year/domestic scope for "top grossing" markets):
-   not folded — no resolved bet behind it yet. Fold when Bet 19 resolves, or earlier if the
-   operator wants it.
-7. **Insufficient-evidence declines:** 2/5 in Run 31 (Taichung, Kaohsiung: no polls; Zaobao
-   blocked was one of them). Below the 50 % trigger; keep watching.
+   fold when Bet 19 resolves (~2027-01-08).
+7. **Insufficient-evidence declines:** 2/8 (+1 uncertainty) in Run 32; 10/37 since 11-16.
+   Below the 50 % trigger; keep watching.
+8. **Cron lag:** if a scheduled run starts after 03:00 UTC again, the backup review fires before
+   it (as on 12-01). Chained firing still covers it; watch Thu 12-03.
 
 ## Histórico
+
+### 2026-12-01 — cloud routine, chained from run 46570862135 (Mon 2026-11-30 cron, Run 32)
+
+- Step 0: run 46570862135 (schedule, created 03:45 UTC 12-01, start SHA 04d4470, track-record
+  commit aab4ce7) ran the LLM: AGENT_OK=1, `## Run 32` + `### Continued research`, 12 searches,
+  16 pages with content over 2 passes (9 before the resume), decoder 95/95, lessons guard OK,
+  decision audit complete, no failure signatures. Closes the 03:10 "run missing" (it was late).
+- Integrity OK: 19 rows, settlement formula matches on 17 resolved, Σpnl −$60.66 = metrics
+  12-01 row. Only bets change: marks. Quoted numbers (+12.31/−25, +3.20/−25.21, bankrolls)
+  match. `evaluate` on a snapshot: no settlements.
+- Declines audited against receipts: all 5 numerical edges recompute (7350592 cons +0.034,
+  3128886 +0.012, 567688 −0.020, 4713962 −0.008, 6367369 0.000). Riemann decline is an
+  uncertainty veto with null estimates; it cites "my developer" (self-imposed, harmless).
+  No injected instructions in the run text. Blind intact.
+- ⏰ closed: Taiwan forecasts committed by the run — CONFIRMED (5 outcomes in aab4ce7).
+  Run-missing — CLOSED (late, not missing). Open-position-in-coverage: not repeated.
+- Done: observation row (Run 32); clusters +7350592/6367369 (Iran war), +6975336 (Nvidia),
+  +4713962 (Russia-Ukraine). No proposed rules → `rules.md` untouched. No lessons correction.
+  Suite 306 OK.
+- Asked: window decision with numbers (⏰2); `zero_fees` charged 0.07 (⏰3).
 
 ### 2026-12-01 — cloud routine, backup schedule (no chained fire)
 
