@@ -61,6 +61,12 @@ The operator granted this (2026-11-18). It applies in both modes.
 | Recover a scheduled run that Step 0 proved null (the LLM never researched) | Dispatch `agent-trader-weekly.yml` once, if the tooling allows it; otherwise ask |
 | **Anything that changes the experiment's regime or money**: the model, the decision prompt's criteria (`agent-trader-prompt.md`), entry thresholds or `entry_gate.py` limits, `STOP-RULE.md` or the hypothesis decision rule, the bankroll/stake, the provider or a paid rehearsal, stopping or pausing the experiment, moving the observation window | **Never alone.** Recommend it in the email under «Necesita tu confirmación» and wait. The operator's «sí» to that email is the approval: then implement it (branch, test, suite green, PR, CI green), add the regime-change row to `HYPOTHESIS-side-bias.md` in the same PR, and squash-merge it yourself |
 
+**Batch regime changes.** Each one restarts the side-bias count (`HYPOTHESIS-side-bias.md`
+needs 20 resolved bets of one regime; at ~0.5 bets/week that is close to a year), and there
+were several restarts since October. Collect proposals in REVIEW-LOG and put them to the
+operator together, at most one regime change per month, unless it repairs something broken.
+Forecast scoring (the headline metric) is less exposed to restarts.
+
 When unsure which row an action falls in, it is the last one. A fix that would also shift the
 regime (e.g. a prompt edit that repairs a guard but changes what qualifies as a bet) is the
 last row. Never change a test so a fix passes unless the test encodes the defect, and say so.
