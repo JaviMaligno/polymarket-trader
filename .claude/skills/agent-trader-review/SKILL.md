@@ -59,7 +59,7 @@ The operator granted this (2026-11-18). It applies in both modes.
 | Review data: the observation row in `HYPOTHESIS-side-bias.md`, folding rules into `rules.md`, `forecast_clusters.json`, a correction appended to `lessons.md`, `REVIEW-LOG.md` | Commit straight to `main`, one commit per review, after the test suite passes |
 | Fixes to the harness, workflow, tests or this skill that restore intended behaviour (a null run made visible, a broken decoder, a guard that did not fire, a wrong number in a report) | Branch + PR + full `scripts/agent-trader` test suite green + CI green → squash-merge yourself. Say in the PR body what broke, the evidence, and how the fix was verified |
 | Recover a scheduled run that Step 0 proved null (the LLM never researched) | Dispatch `agent-trader-weekly.yml` once, if the tooling allows it; otherwise ask |
-| **Anything that changes the experiment's regime or money**: the model, the decision prompt's criteria (`agent-trader-prompt.md`), entry thresholds or `entry_gate.py` limits, `STOP-RULE.md` or the hypothesis decision rule, the bankroll/stake, the provider or a paid rehearsal, stopping or pausing the experiment, moving the observation window | **Never alone.** Recommend it in the email under «Necesita tu confirmación» and wait. The operator's «sí» to that email is the approval: then implement it (branch, test, suite green, PR, CI green), add the regime-change row to `HYPOTHESIS-side-bias.md` in the same PR, and squash-merge it yourself |
+| **Anything that changes the experiment's regime or money**: the model, the decision prompt's criteria (`agent-trader-prompt.md`), entry thresholds or `entry_gate.py` limits, `STOP-RULE.md` or the hypothesis decision rule, the bankroll/stake, the provider or a paid rehearsal, stopping or pausing the experiment, moving the observation window | **Never alone.** Recommend it in the email under «Necesita tu confirmación» and wait. The operator's «sí» to that email (or, in an interactive session, an explicit «sí» in the chat) is the approval: then implement it (branch, test, suite green, PR, CI green), add the regime-change row to `HYPOTHESIS-side-bias.md` in the same PR, and squash-merge it yourself |
 
 **Batch regime changes.** Each one restarts the side-bias count (`HYPOTHESIS-side-bias.md`
 needs 20 resolved bets of one regime; at ~0.5 bets/week that is close to a year), and there
@@ -349,6 +349,9 @@ Done now, every review:
   refused, open a PR with the same commit and merge it after CI.
 
 Done now when found:
+- Before writing a fix, ask whether it changes what the agent sees or what qualifies as a
+  bet. If yes, it is a regime change: ask first (email or chat) and implement only after
+  the «sí».
 - Fix a blind spot or a degradation (e.g. make a null run visible — the 2026-06-29 fix put
   the agent's exit status in the email subject + a `::warning::`; a decoder or search backend
   that stopped returning URLs). Branch, smallest fix, a test that fails without it, suite

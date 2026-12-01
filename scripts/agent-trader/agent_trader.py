@@ -837,7 +837,7 @@ if __name__ == "__main__":
         if research:
             cands = [c for c in cands if is_researchable(c["question"])]
         cands = diversify(cands)
-        events = {c.get("event_id") or c["market_id"] for c in cands}
+        events = {c.get("event_id") or f"market:{c['market_id']}" for c in cands}
         print(f"{len(cands)} candidates from {len(events)} events (liquid, <=45d, spread<=3%"
               f"{', researchable' if research else ''}; one market per event first)")
         for c in cands[:60]:
