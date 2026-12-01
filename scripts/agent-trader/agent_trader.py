@@ -75,7 +75,10 @@ def fetch_candidates(horizon_days=45, min_liquidity=20000, max_spread=0.03,
                 if liq < min_liquidity or spread > max_spread or v24 < min_vol24:
                     continue
                 prices = json.loads(m.get("outcomePrices", "[]"))
+                events = [e for e in (m.get("events") or []) if e.get("id") is not None]
                 out.append({
+                    "event_id": str(events[0]["id"]) if events else None,
+                    "event_title": events[0].get("title") if events else None,
                     "market_id": str(m.get("id")), "slug": m.get("slug"),
                     "question": m.get("question"), "end_date": m.get("endDate"),
                     "days_left": (end - now).days,
@@ -97,6 +100,24 @@ def fetch_candidates(horizon_days=45, min_liquidity=20000, max_spread=0.03,
             seen.add(c["market_id"])
             uniq.append(c)
     return uniq
+
+
+def diversify(cands):
+    """Round-robin over Polymarket events: the most liquid market of every event first,
+    then each event's second market, and so on; liquidity order inside each round.
+
+    Sorted by liquidity alone, a few stories fill the list (November 2026: 6 resolved
+    forecasts from 3 stories), and correlated forecasts add little evidence. A market
+    without an event counts as its own story."""
+    rounds, seen = [], {}
+    for c in sorted(cands, key=lambda x: -x["liquidity"]):
+        key = c.get("event_id") or f"market:{c['market_id']}"
+        depth = seen.get(key, 0)
+        seen[key] = depth + 1
+        if depth == len(rounds):
+            rounds.append([])
+        rounds[depth].append(c)
+    return [c for r in rounds for c in r]
 
 
 import re
@@ -813,10 +834,13 @@ if __name__ == "__main__":
         research = "--research" in sys.argv
         if research:
             cands = [c for c in cands if is_researchable(c["question"])]
-        print(f"{len(cands)} candidates (liquid, <=45d, spread<=3%"
-              f"{', researchable' if research else ''})")
+        cands = diversify(cands)
+        events = {c.get("event_id") or c["market_id"] for c in cands}
+        print(f"{len(cands)} candidates from {len(events)} events (liquid, <=45d, spread<=3%"
+              f"{', researchable' if research else ''}; one market per event first)")
         for c in cands[:60]:
-            print(f"  [{c['market_id']}] yes={c['yes_price']:.3f} spr={c['spread']:.3f} "
+            print(f"  [{c['market_id']}] ev={c.get('event_id') or '-':>7} "
+                  f"yes={c['yes_price']:.3f} spr={c['spread']:.3f} "
                   f"liq={c['liquidity']:>7d} {c['days_left']:>3d}d  {c['question'][:62]}")
     elif cmd == "record":
         # The CLI and imported API share the same mandatory entry gate.

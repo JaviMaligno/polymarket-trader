@@ -93,7 +93,15 @@ Working dir: `scripts/agent-trader/`. The harness is `agent_trader.py`. Bets log
    **Research depth is the whole job — a decline has to be earned too.** Every run is a
    full research pass: a section for today already in `lessons.md` (a re-run, a catch-up)
    does not make this run lighter or "add no new evidence". Shortlist at least six
-   candidates from the filtered set and research each one separately. For each, open
+   candidates from the filtered set and research each one separately.
+   **Six candidates means six different stories.** A story is the underlying question,
+   not the Polymarket event: one war (strikes, ceasefire, blockade, regime), one company
+   or person, one price family (every Ornn GPU rental strike is one story) is one story.
+   Take at most one candidate per story, and prefer stories that the last two run
+   sections in `lessons.md` did not research. The list prints one market per event
+   first (`ev=` column) to help. November 2026 produced 6 resolved forecasts from only
+   3 stories: forecasts on one story move together and count as one piece of evidence,
+   so a seventh look at the same war adds almost nothing. For each, open
    the primary sources with WebFetch — the official statement, the poll release, the
    filing, the publisher's article; a search snippet or a headline is a lead, not a
    source. A decline must name the finding that decided it ("Berkeley IGS polled 45%

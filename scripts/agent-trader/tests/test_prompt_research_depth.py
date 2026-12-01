@@ -22,6 +22,11 @@ class PromptResearchDepthTests(unittest.TestCase):
     def test_candidates_are_researched_one_by_one_from_a_real_shortlist(self):
         self.assertIn("Shortlist at least six candidates", self.prompt)
 
+    def test_the_shortlist_spans_distinct_stories(self):
+        # November 2026: 6 resolved forecasts from 3 stories (forecast scoring #356).
+        self.assertIn("Six candidates means six different stories", self.prompt)
+        self.assertIn("Take at most one candidate per story", self.prompt)
+
     def test_snippets_are_leads_not_sources(self):
         self.assertIn("a search snippet or a headline is a lead, not a source", self.prompt)
 
