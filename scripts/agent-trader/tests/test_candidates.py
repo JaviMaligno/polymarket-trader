@@ -53,5 +53,21 @@ class FetchCarriesEventTests(unittest.TestCase):
         self.assertEqual(out[0]['event_title'], 'Story X')
 
 
+    def test_odd_event_payloads_do_not_break_the_fetch(self):
+        end = (trader._now() + timedelta(days=10)).isoformat()
+        base = {'slug': 's', 'question': 'Will X happen?', 'endDate': end,
+                'outcomes': json.dumps(['Yes', 'No']), 'outcomePrices': json.dumps(['0.4', '0.6']),
+                'liquidityNum': 50000, 'spread': 0.01, 'volume24hr': 10000,
+                'bestBid': 0.39, 'bestAsk': 0.40, 'acceptingOrders': True}
+        markets = [dict(base, id=i, events=ev) for i, ev in
+                   enumerate([None, [], [None], ['x'], {}, [{'title': 'no id'}]])]
+        responses = [mock.Mock(status_code=200, json=mock.Mock(return_value=markets)),
+                     mock.Mock(status_code=200, json=mock.Mock(return_value=[]))]
+        with mock.patch.object(trader.requests, 'get', side_effect=responses):
+            out = trader.fetch_candidates()
+        self.assertEqual(len(out), len(markets))
+        self.assertTrue(all(c['event_id'] is None for c in out))
+
+
 if __name__ == '__main__':
     unittest.main()

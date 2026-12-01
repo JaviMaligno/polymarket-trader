@@ -72,7 +72,8 @@ Working dir: `scripts/agent-trader/`. The harness is `agent_trader.py`. Bets log
 
 2. **Fetch candidates.** Run `python agent_trader.py candidates --research`. Then in
    Python, narrow to the genuinely-uncertain, researchable set:
-   `from agent_trader import fetch_candidates, is_researchable` → keep
+   `from agent_trader import fetch_candidates, diversify, is_researchable` →
+   `diversify(fetch_candidates())` (one market per event first, as the list prints), keep
    `0.10 <= yes_price <= 0.90` and skip noise (tweet-counts, esports, exact-scores,
    pure crypto/oil price-path thresholds, near-0/near-1 longshots). The edge lives in
    mid-priced political/event/geo/macro/tech markets whose resolution hinges on a
@@ -95,10 +96,12 @@ Working dir: `scripts/agent-trader/`. The harness is `agent_trader.py`. Bets log
    does not make this run lighter or "add no new evidence". Shortlist at least six
    candidates from the filtered set and research each one separately.
    **Six candidates means six different stories.** A story is the underlying question,
-   not the Polymarket event: one war (strikes, ceasefire, blockade, regime), one company
-   or person, one price family (every Ornn GPU rental strike is one story) is one story.
+   not the Polymarket event: one war (strikes, ceasefire, blockade, regime), one company's
+   leadership, one price family (every Ornn GPU rental strike is one story) is one story;
+   one person's unrelated decisions (a tariff and an appointment) are different stories.
    Take at most one candidate per story, and prefer stories that the last two run
-   sections in `lessons.md` did not research. The list prints one market per event
+   sections in `lessons.md` did not research. The open-position checks of step 1 do not
+   count towards the six and do not rule out their stories. The list prints one market per event
    first (`ev=` column) to help. November 2026 produced 6 resolved forecasts from only
    3 stories: forecasts on one story move together and count as one piece of evidence,
    so a seventh look at the same war adds almost nothing. For each, open

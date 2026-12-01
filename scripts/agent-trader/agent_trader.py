@@ -75,7 +75,9 @@ def fetch_candidates(horizon_days=45, min_liquidity=20000, max_spread=0.03,
                 if liq < min_liquidity or spread > max_spread or v24 < min_vol24:
                     continue
                 prices = json.loads(m.get("outcomePrices", "[]"))
-                events = [e for e in (m.get("events") or []) if e.get("id") is not None]
+                events = m.get("events")
+                events = [e for e in (events if isinstance(events, list) else [])
+                          if isinstance(e, dict) and e.get("id") is not None]
                 out.append({
                     "event_id": str(events[0]["id"]) if events else None,
                     "event_title": events[0].get("title") if events else None,

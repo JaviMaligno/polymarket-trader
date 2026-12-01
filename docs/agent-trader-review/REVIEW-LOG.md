@@ -35,7 +35,7 @@ _Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-
   (incl. Russia vs EU). Singletons: 7277636 Ornn, 2363844 TIME POY, 4418549 Riemann.
 - **November window: closed 2026-12-01 (operator, "sí a todo").** Keep the 0.05 bar on the
   conservative estimate, sizing and model; forecast scoring is the headline metric. Candidate
-  diversity: PR #361 merged (regime change row 2026-12-01; count restarts with the next run). Recorded in
+  diversity: PR #361 merged (regime change row 2026-12-01; count restarts with bets placed by the first scheduled run after #361 reaches `main`). Recorded in
   `scripts/agent-trader/RESEARCH-MONITORING.md`.
 - **Fees:** since PR #360 (`3077f71`, 2026-12-01) `fee_rate` reads Gamma's per-market
   `feeSchedule.rate`; the label table (docs.polymarket.com/trading/fees) is only the fallback,

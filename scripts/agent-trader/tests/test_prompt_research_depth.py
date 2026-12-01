@@ -26,6 +26,9 @@ class PromptResearchDepthTests(unittest.TestCase):
         # November 2026: 6 resolved forecasts from 3 stories (forecast scoring #356).
         self.assertIn("Six candidates means six different stories", self.prompt)
         self.assertIn("Take at most one candidate per story", self.prompt)
+        # The agent narrows the set in Python: that list must be diversified too.
+        self.assertIn("diversify(fetch_candidates())", self.prompt)
+        self.assertIn("open-position checks of step 1 do not count towards the six", self.prompt)
 
     def test_snippets_are_leads_not_sources(self):
         self.assertIn("a search snippet or a headline is a lead, not a source", self.prompt)
