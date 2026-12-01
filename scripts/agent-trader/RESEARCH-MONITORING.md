@@ -46,6 +46,6 @@ funnel stops at numerical edge, not at coverage or review.
   advances every run whether or not a bet is placed; the bet record alone would need more
   than a year and a half to reach a verdict at this rate.
 - **Candidate diversity** is the lever that speeds up the answer (6 resolved forecasts from
-  3 stories, against the 25 stories of the first look). Proposed in PR #361, which the
-  operator reviews before it is merged.
+  3 stories, against the 25 stories of the first look). Approved by the operator and
+  merged in PR #361: six candidates from six different stories.
 - Fees are priced from each market's Gamma `feeSchedule.rate` since PR #360.

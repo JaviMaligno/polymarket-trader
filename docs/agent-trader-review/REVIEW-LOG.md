@@ -35,7 +35,7 @@ _Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-
   (incl. Russia vs EU). Singletons: 7277636 Ornn, 2363844 TIME POY, 4418549 Riemann.
 - **November window: closed 2026-12-01 (operator, "sí a todo").** Keep the 0.05 bar on the
   conservative estimate, sizing and model; forecast scoring is the headline metric. Candidate
-  diversity: PR #361 (draft, not merged until the operator reviews it). Recorded in
+  diversity: PR #361 merged (regime change row 2026-12-01; count restarts with the next run). Recorded in
   `scripts/agent-trader/RESEARCH-MONITORING.md`.
 - **Fees:** since PR #360 (`3077f71`, 2026-12-01) `fee_rate` reads Gamma's per-market
   `feeSchedule.rate`; the label table (docs.polymarket.com/trading/fees) is only the fallback,
@@ -48,8 +48,8 @@ _Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-
 1. **Bet 18 (6831495):** 14-day window from 11-18 ends ~12-02 → settles YES (loss) ~12-04.
    Run `evaluate` on a snapshot once Gamma shows closed; post-mortem: seen-coming (agent
    flagged it in Runs 30-32), not a blind miss.
-2. **PR #361 (candidate diversity):** draft, waiting for the operator's review. If merged,
-   compare the story count of forecasts in the runs after it with November (3 stories / 6).
+2. **Candidate diversity (#361, merged 12-01):** compare the story count of forecasts in the
+   runs after it with November (3 stories / 6); check each run shortlists six distinct stories.
 3. **Fees (#360):** first run after 12-01: confirm decline receipts show `fee_rate` equal to
    the market's `feeSchedule.rate` (e.g. culture 0.01, zero_fees 0).
 4. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
@@ -71,7 +71,8 @@ _Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-
 - Fees: Gamma carries `feeSchedule.rate` per market; the label map was stale both ways.
   PR #360 merged (`3077f71`): rate read from the schedule, table refreshed as fallback.
 - Candidate diversity: PR #361 opened as draft (round-robin by event in the candidate list +
-  "six candidates, six stories" in the prompt). Not merged by agreement.
+  "six candidates, six stories" in the prompt). Merged the same day: the operator does not
+  review PRs; a "sí" to the email is the approval (skill updated).
 
 ### 2026-12-01 — cloud routine, chained from run 46570862135 (Mon 2026-11-30 cron, Run 32)
 

@@ -59,7 +59,7 @@ The operator granted this (2026-11-18). It applies in both modes.
 | Review data: the observation row in `HYPOTHESIS-side-bias.md`, folding rules into `rules.md`, `forecast_clusters.json`, a correction appended to `lessons.md`, `REVIEW-LOG.md` | Commit straight to `main`, one commit per review, after the test suite passes |
 | Fixes to the harness, workflow, tests or this skill that restore intended behaviour (a null run made visible, a broken decoder, a guard that did not fire, a wrong number in a report) | Branch + PR + full `scripts/agent-trader` test suite green + CI green → squash-merge yourself. Say in the PR body what broke, the evidence, and how the fix was verified |
 | Recover a scheduled run that Step 0 proved null (the LLM never researched) | Dispatch `agent-trader-weekly.yml` once, if the tooling allows it; otherwise ask |
-| **Anything that changes the experiment's regime or money**: the model, the decision prompt's criteria (`agent-trader-prompt.md`), entry thresholds or `entry_gate.py` limits, `STOP-RULE.md` or the hypothesis decision rule, the bankroll/stake, the provider or a paid rehearsal, stopping or pausing the experiment, moving the observation window | **Never alone.** Recommend it in the email under «Necesita tu confirmación» and wait |
+| **Anything that changes the experiment's regime or money**: the model, the decision prompt's criteria (`agent-trader-prompt.md`), entry thresholds or `entry_gate.py` limits, `STOP-RULE.md` or the hypothesis decision rule, the bankroll/stake, the provider or a paid rehearsal, stopping or pausing the experiment, moving the observation window | **Never alone.** Recommend it in the email under «Necesita tu confirmación» and wait. The operator's «sí» to that email is the approval: then implement it (branch, test, suite green, PR, CI green), add the regime-change row to `HYPOTHESIS-side-bias.md` in the same PR, and squash-merge it yourself |
 
 When unsure which row an action falls in, it is the last one. A fix that would also shift the
 regime (e.g. a prompt edit that repairs a guard but changes what qualifies as a bet) is the
@@ -348,7 +348,8 @@ Done now when found:
   that stopped returning URLs). Branch, smallest fix, a test that fails without it, suite
   green, PR, CI green, squash-merge, then confirm the merge commit is on `origin/main`.
   Before merging, reread the diff as a reviewer: does it change what the agent sees or what
-  qualifies as a bet? If yes, it is not yours to merge — leave the PR open and ask.
+  qualifies as a bet? If yes, do not open it yet: ask in the email, and implement and
+  merge it only after the operator's «sí».
 - Recover a null scheduled run: Actions "Run workflow" / `gh workflow run
   agent-trader-weekly.yml` (local sessions need JaviMaligno: prefix `env -u GH_TOKEN -u
   GITHUB_TOKEN`). One dispatch per missed run; report the new run id as a ⏰.
@@ -428,8 +429,12 @@ not a review.
 ## Critical rules
 
 1. **NEVER create public GitHub issues from this analysis.** It is private. PRs are allowed
-   only for the fixes *Authority* lets you merge, or to propose a regime change for the
-   operator to decide on (left open, never merged by you).
+   only for the fixes *Authority* lets you merge, or for a regime change the operator
+   already approved by answering the email. **The operator does not review PRs** (2026-12-01):
+   never leave one open "for review"; the decision is the email answer, then you merge.
+   Code review is CodeRabbit's and yours, never the operator's: CodeRabbit does not review this
+   repo automatically (fewer than 10 stars), so comment `@coderabbitai review` on every PR,
+   wait for it, fix or answer each finding in the PR, and only then squash-merge.
 2. **Green check ≠ healthy.** Always run Step 0. The `|| true` wrapping makes silent failures the
    default failure mode of this experiment.
 3. **`git fetch` before reading the track record** — the cron pushes to origin; local lags.
