@@ -1,0 +1,73 @@
+import json
+import sys
+import unittest
+from datetime import timedelta
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import agent_trader as trader
+
+
+def cand(mid, event, liq):
+    return {'market_id': mid, 'event_id': event, 'event_title': f'event {event}',
+            'liquidity': liq, 'question': f'q{mid}'}
+
+
+class DiversifyTests(unittest.TestCase):
+    """The November window (2026-11-02..30) found 3 distinct stories in 6 resolved
+    forecasts: the liquidity-sorted list is dominated by a few events (the Iran war
+    alone filled several slots per run). Distinct events must come first."""
+
+    def test_one_market_per_event_before_any_second(self):
+        cands = [cand('a1', 'A', 900), cand('a2', 'A', 800), cand('a3', 'A', 700),
+                 cand('b1', 'B', 600), cand('c1', 'C', 500), cand('b2', 'B', 400)]
+        order = [c['market_id'] for c in trader.diversify(cands)]
+        self.assertEqual(order[:3], ['a1', 'b1', 'c1'])
+        self.assertEqual(sorted(order), sorted(c['market_id'] for c in cands))
+
+    def test_second_round_keeps_liquidity_order(self):
+        cands = [cand('a1', 'A', 900), cand('a2', 'A', 800),
+                 cand('b1', 'B', 600), cand('b2', 'B', 400)]
+        self.assertEqual([c['market_id'] for c in trader.diversify(cands)],
+                         ['a1', 'b1', 'a2', 'b2'])
+
+    def test_market_without_event_is_its_own_story(self):
+        cands = [cand('x', None, 900), cand('y', None, 800), cand('a1', 'A', 700)]
+        self.assertEqual([c['market_id'] for c in trader.diversify(cands)], ['x', 'y', 'a1'])
+
+
+class FetchCarriesEventTests(unittest.TestCase):
+    def test_candidate_records_its_polymarket_event(self):
+        end = (trader._now() + timedelta(days=10)).isoformat()
+        market = {'id': 1, 'slug': 's', 'question': 'Will X happen?', 'endDate': end,
+                  'outcomes': json.dumps(['Yes', 'No']), 'outcomePrices': json.dumps(['0.4', '0.6']),
+                  'liquidityNum': 50000, 'spread': 0.01, 'volume24hr': 10000,
+                  'bestBid': 0.39, 'bestAsk': 0.40, 'acceptingOrders': True,
+                  'events': [{'id': 77, 'title': 'Story X'}]}
+        responses = [mock.Mock(status_code=200, json=mock.Mock(return_value=[market])),
+                     mock.Mock(status_code=200, json=mock.Mock(return_value=[]))]
+        with mock.patch.object(trader.requests, 'get', side_effect=responses):
+            out = trader.fetch_candidates()
+        self.assertEqual(out[0]['event_id'], '77')
+        self.assertEqual(out[0]['event_title'], 'Story X')
+
+
+    def test_odd_event_payloads_do_not_break_the_fetch(self):
+        end = (trader._now() + timedelta(days=10)).isoformat()
+        base = {'slug': 's', 'question': 'Will X happen?', 'endDate': end,
+                'outcomes': json.dumps(['Yes', 'No']), 'outcomePrices': json.dumps(['0.4', '0.6']),
+                'liquidityNum': 50000, 'spread': 0.01, 'volume24hr': 10000,
+                'bestBid': 0.39, 'bestAsk': 0.40, 'acceptingOrders': True}
+        markets = [dict(base, id=i, events=ev) for i, ev in
+                   enumerate([None, [], [None], ['x'], {}, [{'title': 'no id'}]])]
+        responses = [mock.Mock(status_code=200, json=mock.Mock(return_value=markets)),
+                     mock.Mock(status_code=200, json=mock.Mock(return_value=[]))]
+        with mock.patch.object(trader.requests, 'get', side_effect=responses):
+            out = trader.fetch_candidates()
+        self.assertEqual(len(out), len(markets))
+        self.assertTrue(all(c['event_id'] is None for c in out))
+
+
+if __name__ == '__main__':
+    unittest.main()
