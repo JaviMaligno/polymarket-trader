@@ -12,7 +12,12 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-11-26 (cloud routine, chained from run 45903641285 — Thursday 2026-11-26 cron, Run 31)._
+_Updated 2026-12-01 (cloud routine, backup schedule Tue 03:00 UTC — the Mon 2026-11-30 run does not exist yet)._
+
+- **⚠ Mon 2026-11-30 scheduled run missing:** at 03:10 UTC on 12-01 (~14 h after the cron)
+  GitHub had created no run of any workflow since 11-26; workflow `active`. Not dispatched
+  (see Histórico 12-01). The 2nd-of-month catch-up (12-02) will research on its own because
+  the last research run (11-26) is 6 d old (>4).
 
 - **Record:** 19 bets, 17 resolved, 10-7, P&L −$60.66, bankroll $939.34, verdict `too_few`
   (mean −$3.57/bet, CI [−12.54, +5.52]). **2 open ($50):**
@@ -40,18 +45,18 @@ _Updated 2026-11-26 (cloud routine, chained from run 45903641285 — Thursday 20
 
 1. **Bet 18 (6831495):** if no US strike on Iranian land, the 14-day window that began on
    11-18 completes ~12-01 → settles YES (a loss) ~12-04. Check with `evaluate` on a snapshot
-   once Gamma shows closed; post-mortem thesis vs risk (the agent already flagged the
+   once Gamma shows closed (12-01: closed=False, YES 0.845); post-mortem thesis vs risk (the agent already flagged the
    weakening in Runs 30-31, so a loss would be seen-coming, not a blind miss).
-2. **2026-11-30 decision (window close):** the review after the Mon 2026-11-30 run (probably
-   starts 12-01 UTC) brings, with numbers: (a) the implicit bar tightening (#355: ≥0.05 over
+2. **2026-11-30 decision (window close):** raised in the 12-01 email without the Mon run;
+   the review after the next real run re-brings, with numbers: (a) the implicit bar tightening (#355: ≥0.05 over
    `conservative_p_yes`, effective ≈0.09 over p̂, while `RESEARCH-MONITORING.md` says 5 %);
    (b) bet rate, 2 bets in 9 runs; (c) widen candidates vs relax the bar vs move to
    forecast-only scoring; (d) first-pass depth (7, 7, 6, 9, 4 pages): the resume carries the
    research. Operator decision; nothing is touched before then.
-3. **Taiwan forecasts (3580932, 3580994, 3580995, 3581102, 3581389, 3581449, 3581450,
-   814612):** the election is 11-28. The first review after it runs `forecast_score.py update`
-   on a snapshot and checks the run committed the outcomes. This is the first chance to pass
-   1 resolved story.
+3. **Taiwan forecasts:** 12-01 snapshot `update` resolved 5 (3580932 YES, 3580994 YES,
+   3580995 NO, 3581102 NO, 5336560 NO) → 6 resolved, 3 stories, Brier agent 0.2735 vs market
+   0.2892, `collecting`. Not committed by the review (the run commits outcomes): check the
+   next run did. 3581389, 3581449, 3581450, 814612 still open.
 4. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
 5. **Open position in coverage:** Run 31 listed 6831495 (held, not a candidate) in its
    coverage packet without a receipt, which alone made `audit_complete=False` and put
@@ -66,6 +71,19 @@ _Updated 2026-11-26 (cloud routine, chained from run 45903641285 — Thursday 20
    blocked was one of them). Below the 50 % trigger; keep watching.
 
 ## Histórico
+
+### 2026-12-01 — cloud routine, backup schedule (no chained fire)
+
+- Step 0: **no run for Mon 2026-11-30.** `actions/runs` at 03:10 UTC: latest Agent-Trader run
+  45903641285 (11-26); no run of any workflow created since. Workflow state `active`. Prior
+  max cron delay seen: ~11.6 h (11-24 00:44). Not dispatched: GitHub may still create the
+  late scheduled run (concurrency would queue a second full research run), and the 12-02
+  catch-up researches by itself (last research 6 d > 4). Operator asked in the email.
+- Snapshot of origin/main 2c86e20: summary unchanged (19 bets, 10-7, −$60.66, $939.34);
+  `evaluate` no settlements. Gamma: 6831495 YES 0.845 (open), 678416 YES 0.17 (open).
+- `forecast_score.py update` on snapshot: +5 Taiwan outcomes → 6 resolved / 3 stories,
+  Brier 0.2735 vs 0.2892 (diff −0.016, CI [−0.033, +0.039]), `collecting`. Not committed.
+- Window-close decision (⏰2) put to the operator by email with Run ≤31 numbers.
 
 ### 2026-11-26 — cloud routine, chained from run 45903641285 (Thu 2026-11-26 cron, Run 31)
 
