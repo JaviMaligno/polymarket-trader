@@ -31,3 +31,21 @@ At the next review, inspect whether additional primary-source research increases
 defensible proposals and identify where the funnel stops: coverage, evidence,
 uncertainty, numerical edge, independent review, or accepted entry. A small sample
 or zero proposals is not evidence that lowering the threshold will help.
+
+## Decision at the close of the window (operator, 2026-12-01)
+
+Window result (Runs 23-32): 10 runs since 11-02, 2 bets (about 0.5 per week). Since decline
+receipts began (11-16): 37 declines, 26 numerical, best conservative edge +0.034, none at
+0.05 or above, 3 in [0.02, 0.05). The agent's estimate usually matches the market price. The
+funnel stops at numerical edge, not at coverage or review.
+
+- **Entry bar stays at 5%** on the conservative, executable, fee-adjusted entry. Lowering
+  it to 2% would have added at most 3 bets in 5 runs, the weakest ones.
+- **Sizing and model unchanged.**
+- **Forecast scoring (`forecast_score.py`, `STOP-RULE.md`) is the headline metric.** It
+  advances every run whether or not a bet is placed; the bet record alone would need more
+  than a year and a half to reach a verdict at this rate.
+- **Candidate diversity** is the lever that speeds up the answer (6 resolved forecasts from
+  3 stories, against the 25 stories of the first look). Proposed in PR #361, which the
+  operator reviews before it is merged.
+- Fees are priced from each market's Gamma `feeSchedule.rate` since PR #360.

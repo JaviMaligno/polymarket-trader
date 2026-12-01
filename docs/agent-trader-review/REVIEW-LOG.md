@@ -33,11 +33,14 @@ _Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-
   Clusters: Iran war (incl. Netanyahu, Israeli government, Israel-Iran ceasefire), Taiwan
   elections, Trump personnel, Nvidia/Huang (incl. Powell), Spain election, Russia-Ukraine
   (incl. Russia vs EU). Singletons: 7277636 Ornn, 2363844 TIME POY, 4418549 Riemann.
-- **Agreed window:** the November window closed 2026-11-30. Decision put to the operator in the
-  12-01 (chained) email with numbers; nothing changes until they answer.
-- **Fees:** `feeType` values not in `FEE_RATES` (`zero_fees`, `culture_fees`, `tech_fees`,
-  `politics_elections_fees`) are charged 0.07 by design (overstate only). `zero_fees` at 0.07
-  looks wrong; it changed no decision so far. Operator question (it moves the entry bar).
+- **November window: closed 2026-12-01 (operator, "sí a todo").** Keep the 0.05 bar on the
+  conservative estimate, sizing and model; forecast scoring is the headline metric. Candidate
+  diversity: PR #361 (draft, not merged until the operator reviews it). Recorded in
+  `scripts/agent-trader/RESEARCH-MONITORING.md`.
+- **Fees:** since PR #360 (`3077f71`, 2026-12-01) `fee_rate` reads Gamma's per-market
+  `feeSchedule.rate`; the label table (docs.polymarket.com/trading/fees) is only the fallback,
+  unknown label 0.05. Old table was stale both ways (finance 0.04 vs real 0.05). Past bets not
+  rewritten (Bet 19 fee $0.21, real $0.03).
 - **Cloud network:** Gamma 200 from the routine (2026-12-01).
 
 ### ⏰ Pendientes
@@ -45,10 +48,10 @@ _Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-
 1. **Bet 18 (6831495):** 14-day window from 11-18 ends ~12-02 → settles YES (loss) ~12-04.
    Run `evaluate` on a snapshot once Gamma shows closed; post-mortem: seen-coming (agent
    flagged it in Runs 30-32), not a blind miss.
-2. **Window decision (operator):** asked 12-01. Recommendation: keep the 0.05 bar (relaxing
-   to 0.02 would have added ≤3 bets in 5 runs); treat forecast scoring as the headline metric;
-   if anything, widen candidate diversity (stories 3/25 is the bottleneck). Wait for answer.
-3. **`zero_fees` rate (operator):** asked 12-01. On "sí": PR mapping `zero_fees` → 0.0 with a test.
+2. **PR #361 (candidate diversity):** draft, waiting for the operator's review. If merged,
+   compare the story count of forecasts in the runs after it with November (3 stories / 6).
+3. **Fees (#360):** first run after 12-01: confirm decline receipts show `fee_rate` equal to
+   the market's `feeSchedule.rate` (e.g. culture 0.01, zero_fees 0).
 4. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
 5. **Open position in coverage:** not repeated in Run 32 (audit complete). Close if Run 33 is
    also clean.
@@ -60,6 +63,15 @@ _Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-
    it (as on 12-01). Chained firing still covers it; watch Thu 12-03.
 
 ## Histórico
+
+### 2026-12-01 — local session (operator answers to the 12-01 email)
+
+- Operator: "sí a todo". November window closed: bar 0.05, sizing and model unchanged;
+  forecast scoring is the headline metric (`RESEARCH-MONITORING.md`).
+- Fees: Gamma carries `feeSchedule.rate` per market; the label map was stale both ways.
+  PR #360 merged (`3077f71`): rate read from the schedule, table refreshed as fallback.
+- Candidate diversity: PR #361 opened as draft (round-robin by event in the candidate list +
+  "six candidates, six stories" in the prompt). Not merged by agreement.
 
 ### 2026-12-01 — cloud routine, chained from run 46570862135 (Mon 2026-11-30 cron, Run 32)
 
