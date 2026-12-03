@@ -12,15 +12,17 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-30 cron, Run 32)._
+_Updated 2026-12-03 (cloud routine, chained from run 47142797927 — the 12-02 catch-up, skipped; no new research since Run 32)._
 
 - **Record:** 19 bets, 17 resolved, 10-7, P&L −$60.66, bankroll $939.34, verdict `too_few`
   (mean −$3.57/bet, CI [−12.54, +5.52]). **2 open ($50):**
   - Bet 18, NO on 6831495 (US x Iran Effective Ceasefire by Nov 22) at 0.670, p̂ YES 0.20;
-    if won +$12.31, if lost −$25. Gamma 12-01: closed=False, YES 0.855. The only new US strike
-    (11-30) hit a mine-laying drone, not Iranian land (agent, Run 32): heading to a loss.
+    if won +$12.31, if lost −$25. Gamma 12-01: YES 0.855 ("heading to a loss"). **12-02: YES
+    fell 0.96 → 0.16 in one hour** (hourly `history`); 12-03 bid/ask 0.158/0.159, closed=False.
+    The market now prices a qualifying US action that breaks the 14-day window. Cause not yet
+    verified against the criterion (the next run should research it).
   - Bet 19, NO on 678416 (Avengers: Doomsday top domestic calendar gross 2026) at 0.880,
-    fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-01 YES 0.171.
+    fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-03 YES 0.21.
 - **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. GitHub delays
   grew: Run 32 started 03:45 UTC on Tue (~14.6 h late), after the 03:00 backup review.
   First pass 9 pages, resume to 16.
@@ -45,9 +47,10 @@ _Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-
 
 ### ⏰ Pendientes
 
-1. **Bet 18 (6831495):** 14-day window from 11-18 ends ~12-02 → settles YES (loss) ~12-04.
-   Run `evaluate` on a snapshot once Gamma shows closed; post-mortem: seen-coming (agent
-   flagged it in Runs 30-32), not a blind miss.
+1. **Bet 18 (6831495):** reversed on 12-02 (YES 0.96 → 0.16): likely settles NO (win, +$12.31)
+   instead of the loss expected on 12-01. Run `evaluate` on a snapshot once Gamma closes it;
+   post-mortem: which event, does it meet the criterion (air/missile strike that impacts
+   Iran), and was the agent's p̂ 0.20 right for the right reason or rescued by late news.
 2. **Candidate diversity (#361, merged 12-01):** compare the story count of forecasts in the
    runs after it with November (3 stories / 6); check each run shortlists six distinct stories.
 3. **Fees (#360):** first run after 12-01: confirm decline receipts show `fee_rate` equal to
@@ -59,10 +62,28 @@ _Updated 2026-12-01 (cloud routine, chained from run 46570862135 — the Mon 11-
    fold when Bet 19 resolves (~2027-01-08).
 7. **Insufficient-evidence declines:** 2/8 (+1 uncertainty) in Run 32; 10/37 since 11-16.
    Below the 50 % trigger; keep watching.
-8. **Cron lag:** if a scheduled run starts after 03:00 UTC again, the backup review fires before
-   it (as on 12-01). Chained firing still covers it; watch Thu 12-03.
+8. **Cron lag:** the 12-02 catch-up started 26.7 h late (12-03 15:47 UTC); the Thu 12-03 run
+   had not started by then. If it starts after 03:00 UTC Fri, the backup review fires first
+   (as on 12-01). Chained firing still covers it.
+9. **Review fire on skipped catch-up (PR #363):** confirm the next skipped catch-up (2027-01-02)
+   logs "nothing to review" and fires no routine.
 
 ## Histórico
+
+### 2026-12-03 — cloud routine, chained from run 47142797927 (the 12-02 catch-up)
+
+- Step 0: run 47142797927 was the **2nd-of-month catch-up** (`7 13 2 * *`), not the Thu run:
+  created 12-03 15:47 UTC (~26.7 h late), 42 s, start SHA 662bf9a. Log: `Catch-up: last research
+  run (2026-12-01) was 2d ago (<=4) … skipping.` No LLM call, no commit, no email, no
+  transcript — correct by design, not a null run. The Thu 12-03 scheduled run had not started.
+- Snapshot of origin/main 662bf9a: integrity unchanged (19 bets, 10-7, −$60.66, $939.34);
+  `evaluate` no settlements. Forecasts 21/6 resolved, `collecting`. Blind not re-checked (no new
+  lessons section).
+- Bet 18 moved hard: YES 0.96 → 0.16 on 12-02 (now likely a win). Bet 19 YES 0.21.
+- Found: the fire step reviews skipped catch-ups (this review was a review of nothing). Fixed:
+  PR #363 merged (`e9e8fdb`: `/tmp/agent-skip` → no fire; test `test_review_fire.py`; suite 317 OK; CI and CodeRabbit clean). Branch `fix/review-fire-skip-catchup` left on the remote.
+- No new run → no observation row, no clusters, no rules, no lessons correction.
+- Asked: nothing.
 
 ### 2026-12-01 — local session (operator answers to the 12-01 email)
 
