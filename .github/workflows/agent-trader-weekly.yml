@@ -476,7 +476,10 @@ jobs:
       # Chains the operator review right behind this run: fires the claude.ai review routine
       # (agent-trader-review skill, autonomous mode) through its API trigger. always(): a
       # failed or null run is exactly the one that needs reviewing. Never for rehearsals or
-      # validation runs, which publish nothing. Last step on purpose, so the track-record
+      # validation runs, which publish nothing, nor for a 2nd-of-month catch-up that skipped
+      # because the last research run was recent (/tmp/agent-skip: no research, no commit, no
+      # email; the 2026-12-02 catch-up started 26 h late and fired a review of nothing). A
+      # catch-up that does research still fires. Last step on purpose, so the track-record
       # commit is already on main when the review checks out the repo. The routine's own
       # schedule (Tue + Fri 03:00 UTC) is the fallback if this fire is lost. A missing
       # secret or a failed fire only warns: the betting run itself is already done.
@@ -487,6 +490,10 @@ jobs:
           REVIEW_ROUTINE_ID: trig_01E9HBzYs7fWozCcTTgjYsgR
           JOB_STATUS: ${{ job.status }}
         run: |
+          if [ -f /tmp/agent-skip ]; then
+            echo "catch-up skipped (last research run is recent): nothing to review"
+            exit 0
+          fi
           if [ -z "$REVIEW_ROUTINE_TOKEN" ]; then
             echo "::warning::REVIEW_ROUTINE_TOKEN not set; the review routine falls back to its schedule"
             exit 0
