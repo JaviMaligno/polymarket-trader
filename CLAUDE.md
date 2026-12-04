@@ -20,6 +20,16 @@ polymarket-trader/
 
 ## Deployment
 
+- **Quant stack stopped since 2026-06-24** (no cost-surviving edge): GCP VM `polymarket-vm`
+  stopped (disk + static IP `polymarket-vm-ip` kept); the crons of daily-trade-review-claude,
+  edge-research-weekly, flb-monitor and flb-shadow-snapshot and the push trigger of deploy-gcp are
+  commented out. The only live pipeline is `agent-trader-weekly.yml` (see
+  `docs/agent-trader-review/REVIEW-LOG.md`). To revive: `gcloud compute instances start
+  polymarket-vm --zone=us-east1-b`, uncomment the schedules and the deploy push trigger, redeploy.
+  The rest of this section describes the stack as it ran.
+- Init migrations (`packages/data-collector/src/database/init/`) run only when the volume is
+  first created. A new table also needs `CREATE TABLE IF NOT EXISTS` at service startup (it bit
+  `shadow_trades`, `generator_predictions` and `flb_positions`, Apr-Jun 2026).
 - **GCP VM**: e2-micro (1GB RAM) running TimescaleDB + data-collector + dashboard-api
 - **Database**: Timescale Cloud (external)
 - **CI/CD**: GitHub Actions builds Docker images, pushes to GHCR, deploys to GCP
@@ -110,11 +120,21 @@ Rules that MUST hold. When data violates one, there's a bug.
 - All position closes MUST go through `PositionClosingService` (`packages/dashboard/src/services/PositionClosingService.ts`)
 - `paper_positions` with `closed_at IS NOT NULL` must have `size = 0` (otherwise: zombie — capital trapped)
 - Every buy trade should have a corresponding sell trade eventually (buy count >> sell count = positions lost)
+- SHORT positions are stored in the held-token frame: `token_id`, `avg_entry_price`,
+  `current_price` and `paper_trades.executed_price` are the NO token's. `(exit − entry) × size`
+  in `PositionClosingService` is correct for both sides. Before calling a SHORT loss "phantom
+  PnL", check: token is NO (`token_id <> clob_token_id_yes`), BUY/SELL fills are NO prices, and
+  `(sell − buy) × size − exit_fee ≈ realized_pnl` (verified on positions 12951/12954/12955,
+  2026-05-28).
 
 ### Capital Accounting
-- `current_capital + SUM(open position costs) ≈ initial_capital + total_realized_pnl - total_fees`
+- Fees: `realized_pnl` is net of the EXIT fee only; the entry fee is a pure capital outflow.
+  `total_fees_paid` counts both legs. So with 0 open positions
+  `current_capital == initial + total_realized_pnl − Σentry_fee`. The authoritative check is
+  `capital_matches_cashflows` (reconstructs cash leg by leg from `paper_trades`); the old
+  `unexplained_diff` double-subtracted the exit fee (PR #262, 2026-05-22).
 - `paper_account.total_realized_pnl` must equal `SUM(realized_pnl)` from all closed positions
-- **Known historical gap**: Pre-reset trade data exists in DB. Last reset: 2026-04-07 (reset #12, direction multiplier flip). Use `paper_account.last_reset_at` for post-reset trade analysis — do NOT hardcode dates.
+- **Known historical gap**: Pre-reset trade data exists in DB. Use `paper_account.last_reset_at` for post-reset trade analysis — do NOT hardcode dates.
 
 ### Historical Bug Patterns
 - Services bypassing PositionClosingService with direct SQL
@@ -122,7 +142,17 @@ Rules that MUST hold. When data violates one, there's a bug.
 - Hardcoded config values that should read env vars
 - Formula asymmetry (e.g., peak uses equity but drawdown uses capital-only)
 
+## Analysis principles
+
+- Any edge estimate used to decide (t-stat, Sharpe, WR, backtest, shadow PnL, a bet's EV) is
+  computed net of spread + fees and reported next to the gross figure. Gross estimates got the
+  sign right and the magnitude wrong four times (shadow with no fees; P2 t=+8 → 0/7 live,
+  2026-05-12; backtest without the 4h exit, PR #204; FLB +3 % → ≈0 at real cost, PR #304).
+
 ## Key Environment Variables
+
+- The LLM provider is chosen by configuration: NewsCollector via `LLM_PROVIDER`
+  (`LLMProvider.ts`); the agent-trader via `ANTHROPIC_BASE_URL` → OpenRouter (PR #350).
 
 ```bash
 # Database
