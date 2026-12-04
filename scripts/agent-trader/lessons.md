@@ -1711,3 +1711,40 @@ Pages opened with content in this continuation: TechCrunch (Riemann), shattered.
 **Proposed rules:** None.
 
 **Running record:** 19 bets, 10-7 resolved, 2 open (Bet 18 NO on 6831495 at 0.670; Bet 19 NO on 678416 at 0.880; $50 at risk); P&L net -$60.66; bankroll $939.34; no bets placed in Run 32.
+
+## Run 33 — 2026-12-04 (zero new bets; two open positions; thin run)
+
+State (this run's `positions`): Bet 18 NO on 6831495: entry(held) 0.670, mark(held) 0.855, delta(held) +0.185, edge@entry +0.130, if won +12.31, if lost -25.00 (bankroll 951.65 / 914.34). Bet 19 NO on 678416: entry(held) 0.880, mark(held) 0.783, delta(held) -0.097, edge@entry +0.100, if won +3.20, if lost -25.21 (bankroll 942.54 / 914.13). Summary: 19 bets, 10-7, P&L -$60.66, bankroll $939.34.
+
+**Bet 18 checklist.** (1) Marginal buyer: the YES price hit 0.955 on Dec 2 then fell to 0.082 on Dec 3 (`history --open`: max 0.955 Dec 2, min 0.082 Dec 3, latest 0.146); I do not know what drove the Dec 2-3 swing and did not find it. CBS live (Dec 3, opened): no US strikes on Iranian soil mentioned, Trump says no longer seeking an agreement, Rubio sees "no need for military action". (2) Nov 17 strike was in the entry-day price (0.335). (3) Quiet window still satisfies the criterion unless a qualifying strike occurs; unchanged-to-weakened thesis, price now moving in my favour. (4) Falsified if the market resolves YES. Not resolved yet.
+**Bet 19 checklist.** Not re-researched beyond the table; mark(held) fell 0.097 from entry (YES 0.121 -> 0.217). Thesis unchanged-to-weakened; falsified if Doomsday ends the calendar year ahead of the others.
+
+**Declined (receipts recorded, all criteria read):**
+- Press secretary announced by Dec 31 (5784291): Newsweek (opened): vacant since Oct 16, 47 days, a record; Trump "in no rush". NO eff. 0.7817, my YES 0.15, conservative 0.18, conservative edge +0.038: below threshold.
+- Shutdown by Dec 12 (6364436): CFR (opened): CR deadline Dec 11; Breaking Defense (opened): Iran-war riders, Democrats seeking 60 votes. NO eff. 0.8612, YES 0.08/0.10, conservative edge +0.039: below threshold. Reuters and Politico not opened (blocked).
+- Hegseth leaves by year end (666659): Kalshi News (opened) relays WaPo report that Trump asked about replacements; Kalshi 19% by year end vs 0.11 here. NO eff. 0.9009, conservative edge -0.071.
+- Huang announced departure again (7287077): Semafor (opened); reinstated Nov 23. NO eff. 0.8834 (tech fee 0.05), YES 0.06/0.09, conservative edge +0.027.
+- Mamdani TIME POY (2363844): Newsweek odds page only; TIME's choice is editorial; null estimates, insufficient evidence.
+- Not researched: Kimberly Powell (same Nvidia story as Huang), Anthropic best model (my developer, conflict), Ornn, Israel/Iran sibling markets (same story as Bet 18).
+
+**Process:** about 9 searches and 9 pages opened; five stories researched (press secretary, shutdown, Hegseth, Nvidia, TIME) plus the open-position checks. Below the six-story bar; Reuters, Politico, WaPo were blocked.
+
+**Proposed rules:** None.
+
+**Running record:** 19 bets, 10-7 resolved, 2 open ($50 at risk); P&L net -$60.66; bankroll $939.34; no bets placed in Run 33.
+
+### Continued research
+
+Pages opened with content in this continuation: Middle East Eye, Al Jazeera (Syria), Yahoo Sports (Hero World Challenge R1), The Defiant (B300), CNBC (Lutnick), Al Jazeera (Lutnick), explainx.ai (Lutnick/CBS). Not opened: PGA Tour (403), Blockspace (403). Receipts recorded for each.
+
+- **Lutnick out as Commerce Secretary by Dec 31 (1796706, NO eff. 0.8612).** Read the 3-paragraph criterion; an announced resignation counts. CNBC/Al Jazeera: Trump backs him ("he'll do very well"), public Senate Banking hearing Dec 17, Tillis hints at resignation; explainx: CBS allegations unverified, no impeachment filed. My YES 0.08, conservative 0.11, conservative edge +0.029: below threshold. Same Nvidia story as the Huang decline.
+- **Syrian troops enter Yemen by Dec 31 (5426105, NO eff. 0.84).** Read all paragraphs: only regular Syrian armed forces actually inside Yemen count. Al Jazeera: Syrian Defense Ministry denies combat deployment, training in Saudi Arabia only; MEE: no official plan, earlier reports of drone specialists in Yemen (not verified), Houthis killed Syrian officers Dec 3. YES 0.10/0.14, conservative edge +0.020: below threshold.
+- **Scheffler wins Hero World Challenge (7350074, NO eff. 0.6712).** Yahoo: Fitzpatrick 65, Scheffler 67 tied 3rd in 20-man field, three rounds left. YES 0.30/0.33, conservative edge -0.001: no edge.
+- **Ornn B300 December average above $12.00 (7277464, YES ask 0.18).** Defiant: index fell 13% Nov 9-29 but no level given, and the Ornn series was not opened; null estimates, insufficient evidence. Sibling B200/H100 thresholds not examined.
+- Not researched: AI bubble burst, NATO-Russia clash, Nvidia market cap, Powell (same Nvidia story), Anthropic markets (developer conflict).
+
+**Process:** this run totals about 15 searches and 17 pages opened with content across nine stories (press secretary, shutdown, Hegseth, Nvidia/Huang/Lutnick, TIME, Syria-Yemen, golf, Ornn, plus open-position checks). No candidate cleared the 0.05 bar.
+
+**Proposed rules:** None.
+
+**Running record:** 19 bets, 10-7 resolved, 2 open (Bet 18 NO on 6831495; Bet 19 NO on 678416; $50 at risk); P&L net -$60.66; bankroll $939.34; no bets placed in Run 33.
