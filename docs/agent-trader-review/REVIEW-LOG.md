@@ -12,15 +12,16 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-03 (cloud routine, chained from run 47142797927 — the 12-02 catch-up, skipped; no new research since Run 32)._
+_Updated 2026-12-04 (cloud routine, backup schedule 03:10 UTC — the Thu 12-03 run did not exist yet; no new research since Run 32)._
 
 - **Record:** 19 bets, 17 resolved, 10-7, P&L −$60.66, bankroll $939.34, verdict `too_few`
   (mean −$3.57/bet, CI [−12.54, +5.52]). **2 open ($50):**
   - Bet 18, NO on 6831495 (US x Iran Effective Ceasefire by Nov 22) at 0.670, p̂ YES 0.20;
     if won +$12.31, if lost −$25. Gamma 12-01: YES 0.855 ("heading to a loss"). **12-02: YES
     fell 0.96 → 0.16 in one hour** (hourly `history`); 12-03 bid/ask 0.158/0.159, closed=False.
-    The market now prices a qualifying US action that breaks the 14-day window. Cause not yet
-    verified against the criterion (the next run should research it).
+    **12-04: cause is the UMA resolution, not a new event** — Gamma `umaResolutionStatus`
+    `disputed`, history of 16 proposed/disputed flips (bond $500); closed=False, bid/ask
+    0.113/0.139. Outcome now depends on the dispute (likely UMA DVM vote); not yet a win.
   - Bet 19, NO on 678416 (Avengers: Doomsday top domestic calendar gross 2026) at 0.880,
     fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-03 YES 0.21.
 - **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. GitHub delays
@@ -62,13 +63,26 @@ _Updated 2026-12-03 (cloud routine, chained from run 47142797927 — the 12-02 c
    fold when Bet 19 resolves (~2027-01-08).
 7. **Insufficient-evidence declines:** 2/8 (+1 uncertainty) in Run 32; 10/37 since 11-16.
    Below the 50 % trigger; keep watching.
-8. **Cron lag:** the 12-02 catch-up started 26.7 h late (12-03 15:47 UTC); the Thu 12-03 run
-   had not started by then. If it starts after 03:00 UTC Fri, the backup review fires first
-   (as on 12-01). Chained firing still covers it.
+8. **Cron lag / Thu 12-03 run missing:** at 03:10 UTC 12-04 no run for Thu 12-03 exists
+   (latest 47142797927, the catch-up). Lag record: 26.7 h. Not dispatched (same reasons as
+   12-01: GitHub may still create it; a dispatch would duplicate). Next: chained review when it
+   lands; if no run by the Tue 12-08 03:00 backup, the Thu slot is lost (Mon 12-07 covers).
 9. **Review fire on skipped catch-up (PR #363):** confirm the next skipped catch-up (2027-01-02)
    logs "nothing to review" and fires no routine.
 
 ## Histórico
+
+### 2026-12-04 — cloud routine, backup schedule (no chained fire)
+
+- Step 0: **no run for Thu 2026-12-03** at 03:10 UTC (`actions/runs`: latest 47142797927, the
+  12-02 catch-up, 12-03 15:47). Not a null run: it was never created. Not dispatched (⏰8).
+- Snapshot of origin/main 4c10f03: summary unchanged (19 bets, 10-7, −$60.66, $939.34);
+  `evaluate` no settlements; `forecast_score.py update` +0 (21/6, `collecting`). Suite 317 OK.
+- Bet 18: the 12-02 collapse is a **UMA dispute** (`umaResolutionStatus` disputed, 16
+  proposed/disputed flips), not a verified new US action — corrects the 12-03 reading.
+  Bet 19 YES 0.21.
+- No new run → no observation row, clusters, rules or lessons correction.
+- Asked: nothing new.
 
 ### 2026-12-03 — cloud routine, chained from run 47142797927 (the 12-02 catch-up)
 
