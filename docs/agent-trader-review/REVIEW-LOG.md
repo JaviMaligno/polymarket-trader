@@ -12,65 +12,81 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-04 (cloud routine, backup schedule 03:10 UTC — the Thu 12-03 run did not exist yet; no new research since Run 32)._
+_Updated 2026-12-04 (cloud routine, chained from run 47296193269 — Thu 12-03 cron, Run 33)._
 
 - **Record:** 19 bets, 17 resolved, 10-7, P&L −$60.66, bankroll $939.34, verdict `too_few`
   (mean −$3.57/bet, CI [−12.54, +5.52]). **2 open ($50):**
   - Bet 18, NO on 6831495 (US x Iran Effective Ceasefire by Nov 22) at 0.670, p̂ YES 0.20;
-    if won +$12.31, if lost −$25. Gamma 12-01: YES 0.855 ("heading to a loss"). **12-02: YES
-    fell 0.96 → 0.16 in one hour** (hourly `history`); 12-03 bid/ask 0.158/0.159, closed=False.
-    **12-04: cause is the UMA resolution, not a new event** — Gamma `umaResolutionStatus`
-    `disputed`, history of 16 proposed/disputed flips (bond $500); closed=False, bid/ask
-    0.113/0.139. Outcome now depends on the dispute (likely UMA DVM vote); not yet a win.
+    if won +$12.31, if lost −$25. Gamma 12-04 ~09:00 UTC: closed=False, `umaResolutionStatus`
+    `disputed`, YES 0.145 (bid/ask 0.136/0.153). The 12-02 swing (YES 0.96 → 0.08) is the UMA
+    dispute, not a new event; the agent (Run 33) did not find a cause either.
   - Bet 19, NO on 678416 (Avengers: Doomsday top domestic calendar gross 2026) at 0.880,
-    fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-03 YES 0.21.
-- **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. GitHub delays
-  grew: Run 32 started 03:45 UTC on Tue (~14.6 h late), after the 03:00 backup review.
-  First pass 9 pages, resume to 16.
-- **Funnel:** Run 32: 8 candidates, 8 declines (5 below threshold, 2 insufficient evidence,
-  1 uncertainty), 0 proposals, audit complete. Since receipts began (11-16, 5 runs): 37
-  declines, 26 numerical, conservative edge max +0.034; only 3 in [0.02, 0.05), none ≥0.05.
-  Runs since 11-02: 10, bets 2 (≈0.5 bets/week).
-- **Forecast scoring (#356):** 21 forecasts, 6 resolved, 3 stories, Brier agent 0.2735 vs market
+    fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-04 YES 0.231
+    (drifting against; agent did not re-research it in Run 33).
+- **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. Since 12-01:
+  per-market fees (#360) + six-stories shortlist (#361); new side-bias count starts with Run 33
+  (0 bets so far). GitHub delays: Run 32 03:45 UTC Tue (~14.6 h), Run 33 08:17 UTC Fri (~19 h).
+  The chained fire works even when the run lands after the 03:00 backup.
+- **Funnel:** Run 33: 9 candidates, 9 declines (7 below threshold, 2 insufficient evidence),
+  0 proposals, audit complete. Five conservative edges in [0.02, 0.05) (max +0.039,
+  6364436 shutdown; +0.038 5784291 press secretary): the nearest misses since receipts began.
+  Since 11-16 (6 runs): 46 declines, none ≥0.05. Runs since 11-02: 11, bets 2 (≈0.5 bets/week).
+- **Forecast scoring (#356):** 26 forecasts, 6 resolved, 3 stories, Brier agent 0.2735 vs market
   0.2892 (diff −0.016, 97.5 % CI [−0.033, +0.039]), `collecting` (first look at 50 / 25 stories).
-  Clusters: Iran war (incl. Netanyahu, Israeli government, Israel-Iran ceasefire), Taiwan
-  elections, Trump personnel, Nvidia/Huang (incl. Powell), Spain election, Russia-Ukraine
-  (incl. Russia vs EU). Singletons: 7277636 Ornn, 2363844 TIME POY, 4418549 Riemann.
+  Clusters: Iran war (incl. Netanyahu, Israeli government, Israel-Iran ceasefire, Syria-in-Yemen
+  5426105), Taiwan elections, Trump personnel (press secretary, Lutnick, Hegseth 666659, …),
+  Nvidia/Huang (incl. Powell, Huang re-departure 7287077), Spain election, Russia-Ukraine
+  (incl. Russia vs EU). Singletons: 7277636 Ornn, 2363844 TIME POY, 4418549 Riemann, 2243499,
+  6364436 shutdown, 7350074 Hero World Challenge.
 - **November window: closed 2026-12-01 (operator, "sí a todo").** Keep the 0.05 bar on the
-  conservative estimate, sizing and model; forecast scoring is the headline metric. Candidate
-  diversity: PR #361 merged (regime change row 2026-12-01; count restarts with bets placed by the first scheduled run after #361 reaches `main`). Recorded in
+  conservative estimate, sizing and model; forecast scoring is the headline metric. Recorded in
   `scripts/agent-trader/RESEARCH-MONITORING.md`.
-- **Fees:** since PR #360 (`3077f71`, 2026-12-01) `fee_rate` reads Gamma's per-market
-  `feeSchedule.rate`; the label table (docs.polymarket.com/trading/fees) is only the fallback,
-  unknown label 0.05. Old table was stale both ways (finance 0.04 vs real 0.05). Past bets not
+- **Fees:** since PR #360 `fee_rate` reads Gamma's per-market `feeSchedule.rate`; verified on
+  all 9 Run 33 receipts (0.01 / 0.05 / 0, and 0 where `feesEnabled` false). Past bets not
   rewritten (Bet 19 fee $0.21, real $0.03).
-- **Cloud network:** Gamma 200 from the routine (2026-12-01).
+- **Cloud network:** Gamma 200 from the routine (2026-12-04).
 
 ### ⏰ Pendientes
 
-1. **Bet 18 (6831495):** reversed on 12-02 (YES 0.96 → 0.16): likely settles NO (win, +$12.31)
-   instead of the loss expected on 12-01. Run `evaluate` on a snapshot once Gamma closes it;
-   post-mortem: which event, does it meet the criterion (air/missile strike that impacts
-   Iran), and was the agent's p̂ 0.20 right for the right reason or rescued by late news.
-2. **Candidate diversity (#361, merged 12-01):** compare the story count of forecasts in the
-   runs after it with November (3 stories / 6); check each run shortlists six distinct stories.
-3. **Fees (#360):** first run after 12-01: confirm decline receipts show `fee_rate` equal to
-   the market's `feeSchedule.rate` (e.g. culture 0.01, zero_fees 0).
-4. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
-5. **Open position in coverage:** not repeated in Run 32 (audit complete). Close if Run 33 is
-   also clean.
-6. **Proposed rule from Run 31** (calendar-year/domestic scope for "top grossing" markets):
+1. **Bet 18 (6831495):** UMA dispute open. Run `evaluate` on a snapshot once Gamma closes it;
+   post-mortem: did any US strike on Iranian soil fall in a 14-day window before Nov 22, what
+   the dispute argued, and whether p̂ 0.20 was right for the right reason.
+2. **Candidate diversity (#361):** Run 33 first pass covered 5 stories (below six), 9 after the
+   resume; but by cluster the 7 new forecasts span 5 stories (3 are Trump personnel). Check
+   Runs 34-35: does the first pass reach six, and do the forecasts add distinct *clusters*?
+3. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
+4. **Proposed rule from Run 31** (calendar-year/domestic scope for "top grossing" markets):
    fold when Bet 19 resolves (~2027-01-08).
-7. **Insufficient-evidence declines:** 2/8 (+1 uncertainty) in Run 32; 10/37 since 11-16.
-   Below the 50 % trigger; keep watching.
-8. **Cron lag / Thu 12-03 run missing:** at 03:10 UTC 12-04 no run for Thu 12-03 exists
-   (latest 47142797927, the catch-up). Lag record: 26.7 h. Not dispatched (same reasons as
-   12-01: GitHub may still create it; a dispatch would duplicate). Next: chained review when it
-   lands; if no run by the Tue 12-08 03:00 backup, the Thu slot is lost (Mon 12-07 covers).
-9. **Review fire on skipped catch-up (PR #363):** confirm the next skipped catch-up (2027-01-02)
+5. **Insufficient-evidence declines:** 2/9 in Run 33; 12/46 since 11-16. Below the 50 % trigger.
+6. **Near-miss band:** five conservative edges in [0.02, 0.05) in Run 33. Not a reason to move
+   the bar (operator kept 0.05 on 12-01); track whether those markets resolve against the
+   market (forecast scoring will show it). Resolutions: 6364436 (Dec 12), 5784291 / 1796706 /
+   666659 / 7287077 / 5426105 (Dec 31).
+7. **Review fire on skipped catch-up (PR #363):** confirm the next skipped catch-up (2027-01-02)
    logs "nothing to review" and fires no routine.
+8. **Prose vs measured counts:** Run 33 prose says ~15 searches / 17 pages; the log measured
+   12 / 14. Cosmetic; flag if it recurs or the gap grows.
 
 ## Histórico
+
+### 2026-12-04 — cloud routine, chained from run 47296193269 (Thu 12-03 cron, Run 33)
+
+- Step 0: run 47296193269 (schedule, created 08:17 UTC 12-04, ~19 h late; start SHA 408137d,
+  track-record commit 1c113de) ran the LLM: AGENT_OK=1, `## Run 33` + `### Continued
+  research`, 12 searches, 14 pages with content over 2 passes (7 before the resume), decoder
+  94/96, lessons guard OK, audit complete, no failure signatures. Closes "Thu run missing" (late).
+- Integrity OK: 19 rows, settlement formula matches on 17 resolved, Σpnl −$60.66 = metrics
+  12-04 row; bets delta only marks. Quoted P&L/bankroll numbers match `positions`.
+  `evaluate` on a snapshot: no settlements. Bet 18 still UMA-disputed (YES 0.145).
+- Declines spot-checked (5784291: NO 0.78 + fee 0.01 → 0.7817 vs cons. 0.82 → +0.038 ✓).
+  No injected instructions in run text (Anthropic markets self-declined as "my developer").
+  Blind intact; suite 317 OK.
+- ⏰ closed: fees (#360) CONFIRMED on 9/9 receipts; open-position-in-coverage CLOSED (clean in
+  Runs 32-33); Thu-run-missing CLOSED (late). Diversity (#361) PARTIAL → ⏰2.
+- Done: observation row (Run 33, first of the new regime); clusters +666659 (personnel),
+  +7287077 (Nvidia), +5426105 (Iran war). No proposed rules → `rules.md` untouched. No lessons
+  correction (no resolution).
+- Asked: nothing.
 
 ### 2026-12-04 — cloud routine, backup schedule (no chained fire)
 
