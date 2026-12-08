@@ -12,62 +12,74 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-04 (cloud routine, chained from run 47296193269 — Thu 12-03 cron, Run 33)._
+_Updated 2026-12-08 (cloud routine, chained from run 47974559260 — Mon 12-07 cron, Run 34)._
 
-- **Record:** 19 bets, 17 resolved, 10-7, P&L −$60.66, bankroll $939.34, verdict `too_few`
-  (mean −$3.57/bet, CI [−12.54, +5.52]). **2 open ($50):**
-  - Bet 18, NO on 6831495 (US x Iran Effective Ceasefire by Nov 22) at 0.670, p̂ YES 0.20;
-    if won +$12.31, if lost −$25. Gamma 12-04 ~09:00 UTC: closed=False, `umaResolutionStatus`
-    `disputed`, YES 0.145 (bid/ask 0.136/0.153). The 12-02 swing (YES 0.96 → 0.08) is the UMA
-    dispute, not a new event; the agent (Run 33) did not find a cause either.
+- **Record:** 19 bets, 18 resolved, 11-7, P&L −$48.35, bankroll $951.65, verdict `too_few`
+  (mean −$2.69/bet, CI [−11.46, +6.17]). **1 open ($25):**
   - Bet 19, NO on 678416 (Avengers: Doomsday top domestic calendar gross 2026) at 0.880,
-    fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-04 YES 0.231
-    (drifting against; agent did not re-research it in Run 33).
+    fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-08 YES
+    0.245 (bid/ask 0.241/0.248), drifting against; the agent (Run 34) found no new fact and did
+    not research it.
+  - Bet 18 (6831495) **won +$12.31**: Gamma closed 2026-12-07 00:31 UTC, outcome NO, after 16
+    UMA proposed/disputed flips. The market had priced YES up to 0.96 (no strike in the window)
+    before the dispute; I could not verify which qualifying strike the oracle accepted. The
+    result counts, but it is weak evidence that p̂ 0.20 was right for the right reason.
 - **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. Since 12-01:
-  per-market fees (#360) + six-stories shortlist (#361); new side-bias count starts with Run 33
-  (0 bets so far). GitHub delays: Run 32 03:45 UTC Tue (~14.6 h), Run 33 08:17 UTC Fri (~19 h).
-  The chained fire works even when the run lands after the 03:00 backup.
-- **Funnel:** Run 33: 9 candidates, 9 declines (7 below threshold, 2 insufficient evidence),
-  0 proposals, audit complete. Five conservative edges in [0.02, 0.05) (max +0.039,
-  6364436 shutdown; +0.038 5784291 press secretary): the nearest misses since receipts began.
-  Since 11-16 (6 runs): 46 declines, none ≥0.05. Runs since 11-02: 11, bets 2 (≈0.5 bets/week).
-- **Forecast scoring (#356):** 26 forecasts, 6 resolved, 3 stories, Brier agent 0.2735 vs market
-  0.2892 (diff −0.016, 97.5 % CI [−0.033, +0.039]), `collecting` (first look at 50 / 25 stories).
-  Clusters: Iran war (incl. Netanyahu, Israeli government, Israel-Iran ceasefire, Syria-in-Yemen
-  5426105), Taiwan elections, Trump personnel (press secretary, Lutnick, Hegseth 666659, …),
-  Nvidia/Huang (incl. Powell, Huang re-departure 7287077), Spain election, Russia-Ukraine
-  (incl. Russia vs EU). Singletons: 7277636 Ornn, 2363844 TIME POY, 4418549 Riemann, 2243499,
-  6364436 shutdown, 7350074 Hero World Challenge.
+  per-market fees (#360) + six-stories shortlist (#361); new side-bias count started with Run 33
+  (0 bets after Runs 33-34). GitHub delays: Run 32 ~14.6 h, Run 33 ~19 h, Run 34 ~13.8 h.
+- **Funnel:** Run 34: 6 candidates, 7 receipts (6 below threshold, 1 insufficient evidence),
+  0 proposals, audit complete. Best conservative edge +0.005 (2243499 chess). Since 11-16
+  (7 runs): 53 declines, none ≥0.05. Runs since 11-02: 12, bets 2 (≈0.5 bets/week).
+- **Forecast scoring (#356):** 30 forecasts, 9 resolved, 6 stories, Brier agent 0.2604 vs market
+  0.2581 (diff +0.002, 97.5 % CI [−0.026, +0.056]), `collecting` (first look at 50 / 25 stories).
+  The three new outcomes went against the agent's lean (5784291 YES, 7350074 YES; 7350592 NO
+  with it). Clusters: Iran war (incl. Netanyahu, Israeli government 7643930/6935423,
+  Israel-Iran ceasefire, Syria-in-Yemen), Taiwan elections, Trump personnel, Nvidia/Huang (incl.
+  Powell, AI-bubble 691340), Spain election, Russia-Ukraine. Singletons: 7277636 Ornn, 2363844
+  TIME POY, 4418549 Riemann, 2243499 chess, 6364436 shutdown, 7350074 Hero World Challenge,
+  690683 Variational, 6619155 Swiss Federal Council.
 - **November window: closed 2026-12-01 (operator, "sí a todo").** Keep the 0.05 bar on the
-  conservative estimate, sizing and model; forecast scoring is the headline metric. Recorded in
-  `scripts/agent-trader/RESEARCH-MONITORING.md`.
-- **Fees:** since PR #360 `fee_rate` reads Gamma's per-market `feeSchedule.rate`; verified on
-  all 9 Run 33 receipts (0.01 / 0.05 / 0, and 0 where `feesEnabled` false). Past bets not
-  rewritten (Bet 19 fee $0.21, real $0.03).
-- **Cloud network:** Gamma 200 from the routine (2026-12-04).
+  conservative estimate, sizing and model; forecast scoring is the headline metric.
+- **Fees:** per-market `feeSchedule.rate` since #360; Run 34 receipts 0.05 / 0.01 / 0 consistent.
+- **Cloud network:** Gamma 200 and job logs downloadable anonymously from the routine (12-08).
 
 ### ⏰ Pendientes
 
-1. **Bet 18 (6831495):** UMA dispute open. Run `evaluate` on a snapshot once Gamma closes it;
-   post-mortem: did any US strike on Iranian soil fall in a 14-day window before Nov 22, what
-   the dispute argued, and whether p̂ 0.20 was right for the right reason.
-2. **Candidate diversity (#361):** Run 33 first pass covered 5 stories (below six), 9 after the
-   resume; but by cluster the 7 new forecasts span 5 stories (3 are Trump personnel). Check
-   Runs 34-35: does the first pass reach six, and do the forecasts add distinct *clusters*?
-3. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
-4. **Proposed rule from Run 31** (calendar-year/domestic scope for "top grossing" markets):
+1. **Candidate diversity (#361):** Run 34 (one pass) covered 6 stories counting Bet 19, i.e. 5
+   new; its forecasts span 5 clusters (2 already known: Iran war, Nvidia). Check Run 35.
+2. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
+3. **Proposed rule from Run 31** (calendar-year/domestic scope for "top grossing" markets):
    fold when Bet 19 resolves (~2027-01-08).
-5. **Insufficient-evidence declines:** 2/9 in Run 33; 12/46 since 11-16. Below the 50 % trigger.
-6. **Near-miss band:** five conservative edges in [0.02, 0.05) in Run 33. Not a reason to move
-   the bar (operator kept 0.05 on 12-01); track whether those markets resolve against the
-   market (forecast scoring will show it). Resolutions: 6364436 (Dec 12), 5784291 / 1796706 /
-   666659 / 7287077 / 5426105 (Dec 31).
-7. **Review fire on skipped catch-up (PR #363):** confirm the next skipped catch-up (2027-01-02)
+4. **Insufficient-evidence declines:** 1/7 in Run 34; 13/53 since 11-16. Below the 50 % trigger.
+5. **Near-miss band:** 5784291 (cons. +0.038) resolved YES, against the agent — lowering the bar
+   would have lost there. Still due: 6364436 (Dec 12), 1796706 / 666659 / 7287077 / 5426105
+   (Dec 31).
+6. **Review fire on skipped catch-up (PR #363):** confirm the next skipped catch-up (2027-01-02)
    logs "nothing to review" and fires no routine.
-8. **Prose vs measured counts:** Run 33 prose says ~15 searches / 17 pages; the log measured
-   12 / 14. Cosmetic; flag if it recurs or the gap grows.
+7. **Prose vs measured counts:** recurred. Run 34 prose "about 12 searches and 14 pages"; log
+   16 / 12 — the prose repeats Run 33's measured numbers. Cosmetic (the audit uses measured
+   counts). If it recurs in Run 35, propose (batched) printing the measured counts to the agent.
+8. **Verdict bar:** 18/20 resolved. Bet 19 (Jan 8) + one more resolved bet reaches 20.
 
 ## Histórico
+
+### 2026-12-08 — cloud routine, chained from run 47974559260 (Mon 12-07 cron, Run 34)
+
+- Step 0: run 47974559260 (schedule, created 02:54 UTC 12-08, ~13.8 h late; start SHA d04822d,
+  track-record commit 2689211) ran the LLM: AGENT_OK=1, `## Run 34`, 16 searches, 12 pages with
+  content in one pass (floor met, no resume), decoder 76/77, lessons guard OK, audit complete,
+  no failure signatures (the `--oprator` error line is a workflow test).
+- Integrity OK: 19 rows, settlement formula matches on 18 resolved, Σpnl −$48.35 = metrics
+  12-08 row ($951.65). Quoted P&L/bankroll for Bet 19 match. Evaluate already settled Bet 18 in
+  the run; Gamma confirms (closed, NO).
+- Declines spot-checked (2243499: NO 0.129 + fee → 0.1346 vs held p 0.14 → +0.005 ✓). No
+  injected instructions in run text. Blind intact; suite 317 OK.
+- ⏰ closed: Bet 18 CONFIRMED won (+$12.31, via a long UMA dispute; underlying strike not
+  verified). Diversity PARTIAL → ⏰1. Near-miss: 5784291 resolved against the agent. Prose vs
+  measured counts recurred → ⏰7.
+- Done: observation row (Run 34); clusters +7643930/6935423 (Iran war), +691340 (Nvidia). No
+  proposed rules → `rules.md` untouched. No lessons correction (Bet 18 exposed no process error).
+- Asked: nothing.
 
 ### 2026-12-04 — cloud routine, chained from run 47296193269 (Thu 12-03 cron, Run 33)
 
