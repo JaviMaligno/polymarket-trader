@@ -1748,3 +1748,23 @@ Pages opened with content in this continuation: Middle East Eye, Al Jazeera (Syr
 **Proposed rules:** None.
 
 **Running record:** 19 bets, 10-7 resolved, 2 open (Bet 18 NO on 6831495; Bet 19 NO on 678416; $50 at risk); P&L net -$60.66; bankroll $939.34; no bets placed in Run 33.
+
+## Run 34 — 2026-12-08 (zero new bets; one open position)
+
+State (this run's `summary`/`positions`): 19 bets, 11-7 resolved, P&L -$48.35, bankroll $951.65. Bet 18 (NO on 6831495) resolved as a win during this run's `evaluate` (the record moved from 10-7 to 11-7); the one open position is Bet 19, NO on 678416: entry(held) 0.880, mark(held) 0.755, delta(held) -0.124, edge@entry +0.100, if won +3.20, if lost -25.21 (bankroll 954.85 / 926.44).
+
+**Bet 19 checklist.** (1) Marginal buyer: YES rose 0.121 to 0.244 (`history --open`: max 0.345 Apr 5, min 0.035 Sep 23); I found no new fact in this run that explains the climb, and did not research it (Doomsday tracking was the Run 32 explanation). (2) The tracking news was largely in the entry-day price of 0.121. (3) Needs Doomsday to top Spider-Man's calendar total; unchanged. (4) Weakened by the price path; falsified if Doomsday ends 2026 first.
+
+**Declined (receipts recorded, criteria read):**
+- World Chess Championship, Sindarov (2243499), NO eff. 0.1346, fee 0.05: FIDE (opened) 6-5 after game 11, three games left; worldchess.com (opened): 14 games, 7.5 wins, tiebreaks Dec 12. 9 of 11 games drawn. My enumeration puts Sindarov at 0.78-0.86, conservative 0.86, edge +0.005: below threshold.
+- Variational token by Dec 31 (690683), NO eff. 0.1553: crypto.news and Defiant (opened): launch "before end of 2026", no TGE date, registration to Feb 26-27 2027. YES 0.85/0.88, edge -0.035.
+- Aeschi Swiss by-election (6619155), NO eff. 0.8016: Graber withdrew; SVP ticket Aeschi+Chiesa (SRF, bluewin opened); siblings Chiesa 0.657, Schnegg 0.115 sum with Aeschi to ~0.99. Edge -0.042; no named thing the price misses.
+- Israel government sworn in by Dec 11 (7643930) and Dec 15 (6935423): Times of Israel (opened): vote not before Thursday Dec 10, perhaps Sunday; Knesset spokesperson: session no later than Dec 14; Eisenkot has at most 47 MKs without UTJ. Dec 11 conservative edge -0.052; Dec 15 -0.030.
+- AI bubble burst (691340): needs 3 of 6 conditions. Motley Fool (opened): NVDA about 42% below its $239.24 Oct 6 close, ~45% max drawdown; SOXX trough -39.5% Nov 5. I did not verify SMCI/AVGO/ANET drawdowns nor how the 90-day window is read. Null estimates, insufficient evidence. Note the price (0.32) is not obviously wrong given this real selloff.
+- Not researched: BoE and SNB rate markets (rule: skip), esports Major, Ornn price family, Solana/Bitcoin paths.
+
+**Process:** about 12 searches and 14 pages opened with content across six stories (chess, Variational, Swiss election, Israeli government, AI bubble, plus Bet 19). FIDE, Guardian, BBC, NYT, NZZ were not readable or blocked. Search is not exhaustive; no candidate cleared 0.05.
+
+**Proposed rules:** None.
+
+**Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 34.
