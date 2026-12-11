@@ -177,7 +177,12 @@ def snapshot(state, raw_transcript, declines, agent_ok=True, event='schedule', e
             known.add(market_id)
     # Submission/review failure is funnel activity, not a completed numerical
     # decline. Also check the reverse direction: logged candidates need coverage.
-    known.update(candidates)
+    # A market already held at run start is reviewed under the open-position
+    # checklist, not as a new candidate: listing it in coverage needs no decline
+    # receipt (Runs 31 and 35 lost audit_complete to exactly that). A proposal or
+    # review on it still does, because those were added to `known` above.
+    held = {bet.get('market_id') for bet in state.get('exposure', [])}
+    known.update(candidates - held)
     unlogged = sorted(known - decided)
     uncovered = sorted(known - candidates)
     return {'run_id': state['run_id'], **_provenance(state),
