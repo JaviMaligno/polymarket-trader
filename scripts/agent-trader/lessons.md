@@ -1768,3 +1768,23 @@ State (this run's `summary`/`positions`): 19 bets, 11-7 resolved, P&L -$48.35, b
 **Proposed rules:** None.
 
 **Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 34.
+
+## Run 35 — 2026-12-11 (zero new bets; one open position)
+
+State (this run's `summary`/`positions`): 19 bets, 11-7 resolved, P&L -$48.35, bankroll $951.65. One open position, Bet 19, NO on 678416: entry(held) 0.880, mark(held) 0.629, delta(held) -0.251, edge@entry +0.100, if won +3.20, if lost -25.21 (bankroll 954.85 / 926.44).
+
+**Bet 19 checklist.** (1) Marginal buyer: Doomsday opens Dec 18; Fortune, Murphy's Multiverse (both opened) report ~$200M domestic presales a week out and a $400M+ opening tracked, vs Spider-Man: Brand New Day's $360M record opening. (2) Was it priced at entry? `history --open` returned "no price history returned for this market", so I cannot quote a path; the tracking news was largely in the 0.121 entry price per Run 32, but the presale numbers are new since. (3) The criterion (full description, 3 paragraphs, all read) is DOMESTIC calendar-2026 gross on Box Office Mojo as of Dec 31, not worldwide. MovieWeb (opened): Spider-Man is at $964M domestic after the Dec 4-6 re-release weekend. Doomsday has 14 days (Dec 18-31) to pass roughly $0.97-1.0B; with a $400M opening that needs a ~2.4-2.5x 14-day multiple. Endgame's was roughly 2x, December holiday releases (Force Awakens, No Way Home) about 2.3-2.7x, from my memory and not sourced. So the outcome is close to a coin flip on a sourced-gap basis, not a long shot. (4) Weakened by the price path; strengthened if the opening is under ~$350M or Spider-Man's re-release lifts it past $1B; falsified if Doomsday's domestic total passes Spider-Man's by Dec 31. I do not update p_hat from the table; the market now says YES 0.371.
+
+**Declined (receipts recorded, criteria read):**
+- Government shutdown by Dec 12 (6364436), NO eff. 0.9009, fee 0.01 rate: House CR to Mar 19 passed 344-74; Senate votes Friday before the midnight deadline; PBS (opened): "we will not have a government shutdown for Christmas". Schumer backing was headline-only (Hill 403). p_hat_yes 0.04, conservative 0.06, edge +0.039: below threshold. Dec 31 market (6364437) is the same lapse event; not separately bet.
+- Russia-Ukraine diplomatic meeting by Dec 31 (6991847), NO eff. 0.38: criterion counts ombudsman/humanitarian meetings but not mediators. Kushner wants a large prisoner swap before Christmas; Peskov (Daily Sabah, opened) says swap contacts are via intelligence services and no trilateral talks before year-end. Whether ombudsmen meet in person unknown; null estimates, insufficient evidence.
+- Lutnick out by Dec 31 (1796706), NO eff. 0.881: only headlines (GOP senators angry about Nvidia chips, Dec 17 hearing, Trump reportedly backed off a firing Nov 23); Politico, Wired, Times, NJ.com, Reuters, Hill all blocked. Null.
+- Google best AI model end of December (2431412), NO eff. 0.136: Gemini 4 Carbon #1 at 1528 (cryptobriefing, Oct 28); no margin and arena.ai 403. Null.
+- Le Pen French odds leader Dec 31 (7107374): resolves on PredictionMarketOdds hourly aggregate, which I could not open. Polymarket first-round market: Le Pen 0.75/0.77, Lisnard 0.16/0.185 (Gamma API). Null.
+- Not researched: Rubio 2028 run (criterion read only, long-dated), PGL Major (esports), crypto paths, Ornn, Fed/BoE/ECB (rule: skip).
+
+**Process:** about 14 searches and 13 pages opened; five stories researched plus Bet 19, below the six-story target. Many outlets (Reuters, Politico, Wired, Hill, Times, arena.ai) were blocked, so three declines are evidence-limited rather than "no edge". Only the shutdown market had a computable edge, and it missed 0.05.
+
+**Proposed rules:** None.
+
+**Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 35.
