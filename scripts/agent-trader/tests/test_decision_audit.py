@@ -146,6 +146,22 @@ class DecisionAuditTests(unittest.TestCase):
         self.s.pop('proposal_attempts')
         self.assertIsNone(audit.snapshot(self.s, '', [])['proposal_attempts'])
 
+    def test_open_position_in_coverage_needs_no_decline_receipt(self):
+        self.s['exposure'] = [{'market_id': '678416', 'status': 'open'}]
+        self.s['research_coverage'] = {
+            '678416': {'source_urls': ['https://example.org/a'], 'criterion_read': True},
+            '123': {'source_urls': ['https://example.org/b'], 'criterion_read': True}}
+        d = {'run_id': self.s['run_id'], 'market_id': '123'}
+        row = audit.snapshot(self.s, TRANSCRIPT, [d])
+        self.assertEqual(row['unlogged_candidate_ids'], [])
+        self.assertEqual(row['candidates_reported'], 2)
+        self.assertTrue(row['audit_complete'])
+        # A failed proposal on the held market is still funnel activity to log.
+        self.s['proposal_attempts'] = [{'market_id': '678416', 'status': 'error'}]
+        row = audit.snapshot(self.s, TRANSCRIPT, [d])
+        self.assertEqual(row['unlogged_candidate_ids'], ['678416'])
+        self.assertFalse(row['audit_complete'])
+
     def test_revisions_and_other_runs_do_not_double_count_decisions(self):
         self.s['research_coverage'] = {
             '123': {'source_urls': ['https://example.org/a'], 'criterion_read': True},
