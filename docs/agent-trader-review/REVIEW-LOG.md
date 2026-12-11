@@ -12,14 +12,14 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-08 (cloud routine, chained from run 47974559260 — Mon 12-07 cron, Run 34)._
+_Updated 2026-12-11 (cloud routine, backup schedule 03:10 UTC — the Thu 12-10 run did not exist yet; last research Run 34)._
 
 - **Record:** 19 bets, 18 resolved, 11-7, P&L −$48.35, bankroll $951.65, verdict `too_few`
   (mean −$2.69/bet, CI [−11.46, +6.17]). **1 open ($25):**
   - Bet 19, NO on 678416 (Avengers: Doomsday top domestic calendar gross 2026) at 0.880,
     fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-08 YES
     0.245 (bid/ask 0.241/0.248), drifting against; the agent (Run 34) found no new fact and did
-    not research it.
+    not research it. **12-11: YES 0.371 (bid/ask 0.370/0.372)**, still drifting against.
   - Bet 18 (6831495) **won +$12.31**: Gamma closed 2026-12-07 00:31 UTC, outcome NO, after 16
     UMA proposed/disputed flips. The market had priced YES up to 0.96 (no strike in the window)
     before the dispute; I could not verify which qualifying strike the oracle accepted. The
@@ -30,7 +30,10 @@ _Updated 2026-12-08 (cloud routine, chained from run 47974559260 — Mon 12-07 c
 - **Funnel:** Run 34: 6 candidates, 7 receipts (6 below threshold, 1 insufficient evidence),
   0 proposals, audit complete. Best conservative edge +0.005 (2243499 chess). Since 11-16
   (7 runs): 53 declines, none ≥0.05. Runs since 11-02: 12, bets 2 (≈0.5 bets/week).
-- **Forecast scoring (#356):** 30 forecasts, 9 resolved, 6 stories, Brier agent 0.2604 vs market
+- **Forecast scoring (#356):** 12-11 snapshot `update` (not committed; the next run writes it):
+  +5 outcomes (567688 YES, 2243499 YES, 6619155 NO, 7643930 YES, 6935423 YES) → 14 resolved /
+  8 stories, Brier agent 0.2244 vs market 0.2168 (diff +0.008, CI [−0.021, +0.041]),
+  `collecting`. As of 12-08: 30 forecasts, 9 resolved, 6 stories, Brier agent 0.2604 vs market
   0.2581 (diff +0.002, 97.5 % CI [−0.026, +0.056]), `collecting` (first look at 50 / 25 stories).
   The three new outcomes went against the agent's lean (5784291 YES, 7350074 YES; 7350592 NO
   with it). Clusters: Iran war (incl. Netanyahu, Israeli government 7643930/6935423,
@@ -60,8 +63,22 @@ _Updated 2026-12-08 (cloud routine, chained from run 47974559260 — Mon 12-07 c
    16 / 12 — the prose repeats Run 33's measured numbers. Cosmetic (the audit uses measured
    counts). If it recurs in Run 35, propose (batched) printing the measured counts to the agent.
 8. **Verdict bar:** 18/20 resolved. Bet 19 (Jan 8) + one more resolved bet reaches 20.
+9. **Thu 12-10 run missing:** at 03:10 UTC 12-11 no run exists (latest 47974559260, Mon 12-07).
+   Not dispatched (same as 12-04: GitHub may still create it; a dispatch would duplicate).
+   Second Thursday in a row created ≥14 h late. Next: chained review when it lands; if no run
+   by the Tue 12-15 03:00 backup, the Thu slot is lost (Mon 12-14 covers).
 
 ## Histórico
+
+### 2026-12-11 — cloud routine, backup schedule (no chained fire)
+
+- Step 0: **no run for Thu 2026-12-10** at 03:10 UTC (`actions/runs`: latest 47974559260, the
+  Mon 12-07 run). Not a null run: never created. Not dispatched (⏰9).
+- Snapshot of origin/main b45d109: summary unchanged (19 bets, 11-7, −$48.35, $951.65);
+  `evaluate` no settlements; `forecast_score.py update` +5 → 14/8, diff +0.008, `collecting`.
+  Suite 317 OK. Bet 19 YES 0.371 (against). 6364436 (near-miss, Dec 12) YES 0.105.
+- No new run → no observation row, clusters, rules or lessons correction.
+- Asked: nothing new.
 
 ### 2026-12-08 — cloud routine, chained from run 47974559260 (Mon 12-07 cron, Run 34)
 
