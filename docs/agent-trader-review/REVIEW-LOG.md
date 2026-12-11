@@ -12,63 +12,82 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-11 (cloud routine, backup schedule 03:10 UTC — the Thu 12-10 run did not exist yet; last research Run 34)._
+_Updated 2026-12-11 (cloud routine, chained from run 48729180141 — Thu 12-10 cron, Run 35)._
 
 - **Record:** 19 bets, 18 resolved, 11-7, P&L −$48.35, bankroll $951.65, verdict `too_few`
   (mean −$2.69/bet, CI [−11.46, +6.17]). **1 open ($25):**
-  - Bet 19, NO on 678416 (Avengers: Doomsday top domestic calendar gross 2026) at 0.880,
-    fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends 2027-01-08. Gamma 12-08 YES
-    0.245 (bid/ask 0.241/0.248), drifting against; the agent (Run 34) found no new fact and did
-    not research it. **12-11: YES 0.371 (bid/ask 0.370/0.372)**, still drifting against.
-  - Bet 18 (6831495) **won +$12.31**: Gamma closed 2026-12-07 00:31 UTC, outcome NO, after 16
-    UMA proposed/disputed flips. The market had priced YES up to 0.96 (no strike in the window)
-    before the dispute; I could not verify which qualifying strike the oracle accepted. The
-    result counts, but it is weak evidence that p̂ 0.20 was right for the right reason.
+  - Bet 19, NO on 678416 (Avengers: Doomsday top **domestic calendar-2026** gross, Box Office
+    Mojo as of Dec 31; criterion re-read 12-11) at 0.880, fee 0.07, p̂ YES 0.02; if won +$3.20,
+    if lost −$25.21. Ends 2027-01-08. 12-11: YES 0.371 (bid/ask 0.368/0.373). Run 35 itself
+    calls it "close to a coin flip": Spider-Man: Brand New Day at $964M domestic after a
+    re-release; Doomsday opens Dec 18 with a $400M+ opening tracked, needs ~2.4-2.5x in 14 days.
+    My check: Force Awakens (same Dec 18 calendar) did roughly 2.6x by Dec 31, so YES ≈ 0.35-0.5
+    is plausible. **The entry p̂ 0.02 looks badly overconfident** ("no film has grossed anywhere
+    near $935M in 14 days" ignored a record opening plus holiday multiples). CLOB
+    `prices-history` returns nothing for either token at any fidelity (upstream gap, not a
+    harness bug), so `history --open` is empty for this market.
 - **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. Since 12-01:
-  per-market fees (#360) + six-stories shortlist (#361); new side-bias count started with Run 33
-  (0 bets after Runs 33-34). GitHub delays: Run 32 ~14.6 h, Run 33 ~19 h, Run 34 ~13.8 h.
-- **Funnel:** Run 34: 6 candidates, 7 receipts (6 below threshold, 1 insufficient evidence),
-  0 proposals, audit complete. Best conservative edge +0.005 (2243499 chess). Since 11-16
-  (7 runs): 53 declines, none ≥0.05. Runs since 11-02: 12, bets 2 (≈0.5 bets/week).
-- **Forecast scoring (#356):** 12-11 snapshot `update` (not committed; the next run writes it):
-  +5 outcomes (567688 YES, 2243499 YES, 6619155 NO, 7643930 YES, 6935423 YES) → 14 resolved /
-  8 stories, Brier agent 0.2244 vs market 0.2168 (diff +0.008, CI [−0.021, +0.041]),
-  `collecting`. As of 12-08: 30 forecasts, 9 resolved, 6 stories, Brier agent 0.2604 vs market
-  0.2581 (diff +0.002, 97.5 % CI [−0.026, +0.056]), `collecting` (first look at 50 / 25 stories).
-  The three new outcomes went against the agent's lean (5784291 YES, 7350074 YES; 7350592 NO
-  with it). Clusters: Iran war (incl. Netanyahu, Israeli government 7643930/6935423,
-  Israel-Iran ceasefire, Syria-in-Yemen), Taiwan elections, Trump personnel, Nvidia/Huang (incl.
-  Powell, AI-bubble 691340), Spain election, Russia-Ukraine. Singletons: 7277636 Ornn, 2363844
-  TIME POY, 4418549 Riemann, 2243499 chess, 6364436 shutdown, 7350074 Hero World Challenge,
-  690683 Variational, 6619155 Swiss Federal Council.
+  per-market fees (#360) + six-stories shortlist (#361); side-bias count of this regime still 0
+  bets (Runs 33-35). GitHub delays: Run 33 ~19 h, Run 34 ~13.8 h, Run 35 ~17.4 h.
+- **Funnel:** Run 35: 6 candidates (5 new stories + held Bet 19), 5 receipts (1 below threshold,
+  **4 insufficient evidence**, mostly blocked publishers: Reuters, Politico, Wired, Hill, Times,
+  arena.ai 403, PredictionMarketOdds unreachable), 0 proposals. Only computable edge: 6364436
+  shutdown, cons. +0.039 (✓ recomputed). Since 11-16 (8 runs): 58 declines, none ≥0.05,
+  17 insufficient evidence. Runs since 11-02: 13, bets 2 (≈0.5 bets/week).
+- **Forecast scoring (#356):** 30 forecasts, 14 resolved / 8 stories, Brier agent 0.2244 vs
+  market 0.2168 (diff +0.008, 97.5 % CI [−0.021, +0.041]), `collecting` (first look at 50 / 25
+  stories). Run 35 committed the 5 outcomes the 12-11 backup review had found; no new ones.
+  Clusters: Iran war, Taiwan elections, Trump personnel (incl. Lutnick 1796706), Nvidia/Huang,
+  Spain election, Russia-Ukraine (+6991847 diplomatic meeting). Singletons added: 2431412
+  Google best AI model, 7107374 Le Pen odds leader (6364436 shutdown already one).
 - **November window: closed 2026-12-01 (operator, "sí a todo").** Keep the 0.05 bar on the
   conservative estimate, sizing and model; forecast scoring is the headline metric.
-- **Fees:** per-market `feeSchedule.rate` since #360; Run 34 receipts 0.05 / 0.01 / 0 consistent.
-- **Cloud network:** Gamma 200 and job logs downloadable anonymously from the routine (12-08).
+- **Fees:** per-market `feeSchedule.rate` since #360; Run 35 receipts 0.01 / 0 / 0.05 consistent.
+- **Cloud network:** Gamma, CLOB and job logs reachable anonymously; `gh api` (REST) works.
 
 ### ⏰ Pendientes
 
-1. **Candidate diversity (#361):** Run 34 (one pass) covered 6 stories counting Bet 19, i.e. 5
-   new; its forecasts span 5 clusters (2 already known: Iran war, Nvidia). Check Run 35.
-2. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
-3. **Proposed rule from Run 31** (calendar-year/domestic scope for "top grossing" markets):
-   fold when Bet 19 resolves (~2027-01-08).
-4. **Insufficient-evidence declines:** 1/7 in Run 34; 13/53 since 11-16. Below the 50 % trigger.
-5. **Near-miss band:** 5784291 (cons. +0.038) resolved YES, against the agent — lowering the bar
-   would have lost there. Still due: 6364436 (Dec 12), 1796706 / 666659 / 7287077 / 5426105
-   (Dec 31).
+1. **Bet 19 post-mortem (~Jan 1-8):** if it loses, append a lessons correction on the entry
+   p̂ (record-opening + holiday multiple not modelled; "no film ever did X" as a base rate when
+   the inputs were themselves records). Fold the Run 31 calendar-year/domestic rule then.
+2. **Insufficient evidence from blocked publishers:** 4/5 in Run 35 (first run ≥50 %, blocking
+   the main cause); 17/58 since 11-16. If Run 36 is ≥50 % again with blocking as the cause,
+   implement a fetch fallback (restores intended research; inside Authority per the 11-26 note).
+3. **Candidate diversity (#361):** Runs 34 and 35 both covered 5 new stories + Bet 19, one short
+   of six. Check Run 36.
+4. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
+5. **Near-miss band:** 6364436 (Dec 12; Senate CR vote 12-11, YES 0.105); 1796706 / 666659 /
+   7287077 / 5426105 (Dec 31).
 6. **Review fire on skipped catch-up (PR #363):** confirm the next skipped catch-up (2027-01-02)
    logs "nothing to review" and fires no routine.
-7. **Prose vs measured counts:** recurred. Run 34 prose "about 12 searches and 14 pages"; log
-   16 / 12 — the prose repeats Run 33's measured numbers. Cosmetic (the audit uses measured
-   counts). If it recurs in Run 35, propose (batched) printing the measured counts to the agent.
+7. **Prose vs measured counts:** Run 35 prose "about 14 searches and 13 pages" vs log 14 / 12 —
+   close this time, not a copy of the previous run. Close if Run 36 is also close.
 8. **Verdict bar:** 18/20 resolved. Bet 19 (Jan 8) + one more resolved bet reaches 20.
-9. **Thu 12-10 run missing:** at 03:10 UTC 12-11 no run exists (latest 47974559260, Mon 12-07).
-   Not dispatched (same as 12-04: GitHub may still create it; a dispatch would duplicate).
-   Second Thursday in a row created ≥14 h late. Next: chained review when it lands; if no run
-   by the Tue 12-15 03:00 backup, the Thu slot is lost (Mon 12-14 covers).
+9. **PR #365 effect:** Run 36's snapshot must not list a held market as unlogged.
 
 ## Histórico
+
+### 2026-12-11 — cloud routine, chained from run 48729180141 (Thu 12-10 cron, Run 35)
+
+- Step 0: run 48729180141 (schedule, created 06:32 UTC 12-11, ~17.4 h late; start SHA 487aeea,
+  track-record commit 4baf99d) ran the LLM: AGENT_OK=1, `## Run 35`, 14 searches, 21 fetches,
+  12 with content, one pass (floor met), 174 s, decoder 80/80, lessons guard OK. Closes ⏰9 of
+  the backup review (Thu run late, not missing). `Decision audit incomplete` warning: only cause
+  `unlogged_candidate_ids: ["678416"]`, the held Bet 19 market in coverage (as Run 31 did).
+- Integrity OK: 19 rows, settlement formula matches on 18 resolved, Σpnl −$48.35 = metrics
+  12-11 row ($951.65). Evaluate on a snapshot: no settlements. Quoted P&L/bankroll for Bet 19
+  match `positions`. Forecast update: nothing beyond the 5 outcomes Run 35 committed.
+- Declines: 6364436 recomputed (NO 0.90 + fee 0.0009 → 0.9009 vs held 0.94 → +0.039 ✓); 4
+  evidence vetoes with null estimates, reasons consistent with blocked sources. No injected
+  instructions in run text. Blind intact; suite 318 OK.
+- Bet 19 criterion re-read (domestic calendar gross, BOM, Dec 31). Narrative check: the
+  agent's own Run 35 revision ("coin flip") is plausible; the entry p̂ 0.02 was not → ⏰1.
+- ⏰ closed: Thu-run-missing (late). Open-position-in-coverage recurred → fixed (PR #365,
+  pre-agreed in the 11-26 review). Prose-vs-measured: close this run → ⏰7.
+- Done: PR #365 squash-merged as 8b06788 (held market in coverage no longer counts as unlogged; CodeRabbit no findings, CI green; branch `claude/audit-held-position-coverage` left on remote); observation row
+  (Run 35); clusters +6991847 (Russia-Ukraine). No proposed rules → `rules.md` untouched. No
+  lessons correction (no resolution).
+- Asked: nothing.
 
 ### 2026-12-11 — cloud routine, backup schedule (no chained fire)
 
