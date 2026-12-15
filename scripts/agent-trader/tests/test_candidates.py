@@ -71,3 +71,22 @@ class FetchCarriesEventTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class CandidateListingTests(unittest.TestCase):
+    """Run 36 (2026-12-15) took the 60 printed rows of 231 for the whole list."""
+
+    def row(self, i):
+        return {'market_id': str(i), 'event_id': str(i), 'yes_price': 0.5, 'spread': 0.01,
+                'liquidity': 1000, 'days_left': 10, 'question': f'q{i}'}
+
+    def test_truncated_listing_says_how_many_were_not_printed(self):
+        lines = trader.candidate_lines([self.row(i) for i in range(231)])
+        self.assertEqual(len(lines), trader.CANDIDATES_PRINTED + 1)
+        self.assertIn('171 more not printed', lines[-1])
+        self.assertIn('of 231', lines[-1])
+
+    def test_full_listing_has_no_notice(self):
+        lines = trader.candidate_lines([self.row(i) for i in range(5)])
+        self.assertEqual(len(lines), 5)
+        self.assertNotIn('not printed', '\n'.join(lines))
