@@ -131,6 +131,28 @@ _SPORTS_NOISE = re.compile(
     r"\bup or down\b|hit \$.* (?:today|by end of (?:the )?(?:day|hour))", re.I)
 
 
+CANDIDATES_PRINTED = 60
+
+
+def _price(x):
+    return '  -  ' if x is None else f"{x:.3f}"
+
+
+def candidate_lines(cands, limit=CANDIDATES_PRINTED):
+    """The `candidates` listing. It prints the first `limit` rows only, so when it cuts
+    it says so: Run 36 (2026-12-15) read the 60 printed rows of 231 as the whole list and
+    reported "only 5 between 0.10 and 0.90" when the full list held about 75."""
+    lines = [f"  [{c['market_id']}] ev={c.get('event_id') or '-':>7} "
+             f"yes={_price(c['yes_price'])} spr={c['spread']:.3f} "
+             f"liq={c['liquidity']:>7d} {c['days_left']:>3d}d  {c['question'][:62]}"
+             for c in cands[:limit]]
+    if len(cands) > limit:
+        lines.append(f"  ... {len(cands) - limit} more not printed (showing {limit} of "
+                     f"{len(cands)}). This listing is not the whole set: filter the full "
+                     f"list in Python as step 2 says.")
+    return lines
+
+
 def is_researchable(question: str) -> bool:
     """Exclude pure-sports / intraday-noise markets where research gives no edge."""
     return not _SPORTS_NOISE.search(question or "")
@@ -840,10 +862,7 @@ if __name__ == "__main__":
         events = {c.get("event_id") or f"market:{c['market_id']}" for c in cands}
         print(f"{len(cands)} candidates from {len(events)} events (liquid, <=45d, spread<=3%"
               f"{', researchable' if research else ''}; one market per event first)")
-        for c in cands[:60]:
-            print(f"  [{c['market_id']}] ev={c.get('event_id') or '-':>7} "
-                  f"yes={c['yes_price']:.3f} spr={c['spread']:.3f} "
-                  f"liq={c['liquidity']:>7d} {c['days_left']:>3d}d  {c['question'][:62]}")
+        print("\n".join(candidate_lines(cands)))
     elif cmd == "record":
         # The CLI and imported API share the same mandatory entry gate.
         if len(sys.argv) != 3:
