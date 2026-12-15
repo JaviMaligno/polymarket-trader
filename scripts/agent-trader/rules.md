@@ -53,6 +53,8 @@ These rules add to `agent-trader-prompt.md`; they do not repeat it. Each one nam
 - Label any source you did not open (403, 404, paywall, timeout) as headline- or snippet-only, in lessons and in the proposal. Never quote it as read and never let it carry a payout condition. [Runs 20 and 22; Review correction 2026-08-10]
 - Searching: long natural-language queries to `web_search` return junk and guessed publisher URLs return 404/403. Use `news_search` for dated headlines, short title-style queries, and Wikipedia polling tables opened with WebFetch. [Run 22]
 - `is_researchable` takes the question string, not the candidate dict. [Run 22]
+- Count and shortlist candidates from step 2's Python filter on the full `diversify(fetch_candidates())` list, never from the printed `candidates` listing: it prints 60 rows. Run 36 read 60 of 231 as the whole list, found "only 5" mid-priced markets and missed about a dozen non-noise stories. [Run 36, review 2026-12-15]
+- A NO at an effective entry of 0.95 or more (a YES longshot at 0.05 or less) cannot clear the 0.05 bar even at a conservative p_yes of zero. Fill the shortlist from the 0.10-0.90 set before widening. [Run 36, review 2026-12-15]
 
 ## Market families
 

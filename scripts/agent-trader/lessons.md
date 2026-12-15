@@ -1822,3 +1822,9 @@ The step-2 filter (0.10-0.90) left only five markets, so I widened to mid-priced
 **Process:** Pages opened with content this continuation: about 15 (WSVN counted earlier). Blocked: Axios, ISW, Forbes, Reuters, Investopedia, Mercury News, Diplomat, Fibre2Fashion, JPost (aborted), MS NOW (no text). Every near-0/near-1 market priced a tail the pages could not argue was mispriced.
 
 **Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 36.
+
+### Review correction — Run 36 (2026-12-15)
+
+- **The `candidates --research` listing prints only the first 60 rows.** Run 36 read those 60 (of 231) as the whole list and reported "only 5 between 0.10 and 0.90". The same morning, step 2's Python filter on the full `diversify(fetch_candidates())` list gave about 75 in band, several of them non-noise stories never looked at (a US x Iran ceasefire market near 0.45, an Avengers opening-weekend market, the AI-bubble market, Venezuela's leader, BoE and Fed January decisions). The listing now says how many rows it did not print. Filter the full list in Python every run; never count candidates from the printed rows.
+- **Widening to 0.04-0.06 longshots cannot produce a bet.** Buying NO at an effective 0.95 or more leaves at most 0.05 of edge even at a conservative p_yes of zero, so none of those six could clear the 0.05 bar by construction. Fill the shortlist from the 0.10-0.90 set first.
+
