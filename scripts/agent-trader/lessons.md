@@ -1788,3 +1788,37 @@ State (this run's `summary`/`positions`): 19 bets, 11-7 resolved, P&L -$48.35, b
 **Proposed rules:** None.
 
 **Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 35.
+
+## Run 36 — 2026-12-15 (zero new bets; one open position; thin run)
+
+State (this run's `summary`/`positions`): 19 bets, 11-7 resolved, P&L -$48.35, bankroll $951.65. One open position, Bet 19, NO on 678416: entry(held) 0.880, mark(held) 0.838, delta(held) -0.043, edge@entry +0.100, if won +3.20, if lost -25.21 (bankroll 954.85 / 926.44). The mark was 0.629 in Run 35, so YES fell back from 0.371 to 0.163.
+
+**Bet 19 checklist.** (1) Marginal buyer: Deadline, ScreenRant, ABC (headlines only) report record AMC presales for Doomsday/Dune 3 and a $400M+ opening projection (Forbes returned 403). I did not find what pulled YES down from 0.371; unresearched. (2) `history --open` again returned "no price history returned", so I cannot quote a path. (3) The criterion is domestic calendar-2026 gross; the Dec 18 opening is the test. (4) Unchanged-to-weakened thesis; falsified if Doomsday's domestic total passes Spider-Man's by Dec 31.
+
+**Candidates:** only 5 of 231 listed candidates were between 0.10 and 0.90: Lutnick (declined Run 35, same story), Avengers (held), Fed pause-hike-pause (rule: skip), Cuba, Israel-Iran ceasefire. The rest are near-0/near-1.
+
+**Declined (receipts recorded, criteria read):**
+- Díaz-Canel out by Dec 31 (1117222), NO eff. 0.899, fee 0: WSVN (opened): Trump says he has a replacement in mind and "something will probably happen with Cuba", but is "not thinking about [invasion] quite yet". NYT/CBS exile-offer reports were headline-only. p_hat_yes 0.10, conservative 0.14, edge -0.039: below threshold.
+- Israel-Iran ceasefire continues (3399468), NO eff. 0.11, fee 0: no source opened (ISW 403; Al Jazeera/Euronews headlines only: Iran war live, US weighing strikes, Hormuz attacks). No strike calendar, so null estimates, insufficient evidence.
+
+**Process:** 5 searches, 1 page opened with content; two stories researched plus Bet 19, below the six-story target, because the filtered set offered almost nothing mid-priced and most outlets were blocked. No bet cleared 0.05.
+
+**Proposed rules:** None.
+
+**Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 36.
+
+### Continued research
+
+The step-2 filter (0.10-0.90) left only five markets, so I widened to mid-priced political/corporate/geo markets in the 0.04-0.06 band, one story each. None cleared 0.05 net; the pages opened are listed per candidate.
+
+- Anthropic valuation >= $2.25T (6072056), NO eff. 0.959, fee 0: criterion (post-IPO: highest regular-hours price x outstanding common shares) read. FinanceFeeds (opened): ANT closed $123.21 on Dec 14, intraday record $131.18, 303M unlocking shares = 2.2% of outstanding (~13.8B shares); targets avg $146, high $175. $2.25T needs about $163 (+32% in 12 trading days). p_hat_yes 0.05, conservative 0.08, edge -0.041. SmartAsset and Oninvest (opened) give IPO $83, $1.5T fully diluted. Note the share-count basis is my inference from the 2.2% figure.
+- Hegseth out by Dec 31 (1811265), NO eff. 0.95: Yahoo and Daily Beast (opened): third court loss vs Sen. Kelly, no Republican calls to fire him, Trump aligned. Conservative 0.07, edge -0.020.
+- Russia strike on EU state (4713962), NO eff. 0.944: criterion excludes strays during attacks on Ukraine unless directed at an EU target. CBS and Atlantic Council (opened): cruise missiles landed in Poland Nov 20; ABC (opened): Nov 24 drone turned east. Conservative 0.09, edge -0.034.
+- Huang announced departure again (7287077), NO eff. 0.957: CNBC (opened): board backs Huang, White House assurance, but board review and DOJ probes continue; CBS (opened): subpoena only after Democrats take control. Conservative 0.08, edge -0.039.
+- US-Vietnam FTA becomes law (666824), NO eff. 0.97: TNGlobal (opened): Dec 14 reciprocal-trade agreement, not an FTA, domestic procedures pending. Conservative 0.04, edge -0.010. Diplomat 403, Fibre2Fashion 405.
+- Israel-Iran ceasefire (3399468): Euronews (opened): blockade since Jul 14, Iran says blockade-breaking began; no direct Israel-Iran strike calendar, still insufficient evidence (Axios 403).
+- Bet 19: Deadline redirected to a paywall host and Forbes 403; still no explanation for YES falling to 0.163.
+
+**Process:** Pages opened with content this continuation: about 15 (WSVN counted earlier). Blocked: Axios, ISW, Forbes, Reuters, Investopedia, Mercury News, Diplomat, Fibre2Fashion, JPost (aborted), MS NOW (no text). Every near-0/near-1 market priced a tail the pages could not argue was mispriced.
+
+**Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 36.
