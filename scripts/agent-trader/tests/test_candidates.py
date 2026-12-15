@@ -69,9 +69,6 @@ class FetchCarriesEventTests(unittest.TestCase):
         self.assertTrue(all(c['event_id'] is None for c in out))
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 
 class CandidateListingTests(unittest.TestCase):
     """Run 36 (2026-12-15) took the 60 printed rows of 231 for the whole list."""
@@ -90,3 +87,13 @@ class CandidateListingTests(unittest.TestCase):
         lines = trader.candidate_lines([self.row(i) for i in range(5)])
         self.assertEqual(len(lines), 5)
         self.assertNotIn('not printed', '\n'.join(lines))
+
+    def test_a_row_without_a_price_does_not_break_the_listing(self):
+        rows = [self.row(0), dict(self.row(1), yes_price=None)]
+        lines = trader.candidate_lines(rows)
+        self.assertEqual(len(lines), 2)
+        self.assertIn('yes=  -  ', lines[1])
+
+
+if __name__ == '__main__':
+    unittest.main()

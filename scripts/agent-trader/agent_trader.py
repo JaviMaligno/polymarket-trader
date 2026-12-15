@@ -134,12 +134,16 @@ _SPORTS_NOISE = re.compile(
 CANDIDATES_PRINTED = 60
 
 
+def _price(x):
+    return '  -  ' if x is None else f"{x:.3f}"
+
+
 def candidate_lines(cands, limit=CANDIDATES_PRINTED):
     """The `candidates` listing. It prints the first `limit` rows only, so when it cuts
     it says so: Run 36 (2026-12-15) read the 60 printed rows of 231 as the whole list and
     reported "only 5 between 0.10 and 0.90" when the full list held about 75."""
     lines = [f"  [{c['market_id']}] ev={c.get('event_id') or '-':>7} "
-             f"yes={c['yes_price']:.3f} spr={c['spread']:.3f} "
+             f"yes={_price(c['yes_price'])} spr={c['spread']:.3f} "
              f"liq={c['liquidity']:>7d} {c['days_left']:>3d}d  {c['question'][:62]}"
              for c in cands[:limit]]
     if len(cands) > limit:
