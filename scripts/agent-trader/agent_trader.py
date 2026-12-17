@@ -559,35 +559,69 @@ def format_positions(rows) -> str:
     return "\n".join(out)
 
 
-CLOB_HISTORY = "https://clob.polymarket.com/prices-history"
+PRICE_HISTORY = "https://data-api.polymarket.com/v2/prices-history"
+
+
+def yes_history(market, interval="max", fidelity=60):
+    """Read all Data API pages for this market's YES token, in the review packet format."""
+    tokens = market.get("clobTokenIds")
+    if isinstance(tokens, str):
+        tokens = json.loads(tokens)
+    if not isinstance(tokens, list) or not tokens or not tokens[0]:
+        raise ValueError("price history requires a YES token")
+    # For max, 12h buckets cover the full lifetime. Keep the last observation
+    # per UTC day for the daily view. The entry gate always requests hourly data.
+    daily = fidelity == 1440
+    params = {"token_id": tokens[0], "interval": interval, "limit": 1000,
+              "bucket_seconds": 43200 if daily else fidelity * 60}
+    seen = set()
+    points = {}
+    while True:
+        response = requests.get(PRICE_HISTORY, params=params, timeout=30)
+        response.raise_for_status()
+        page = response.json()
+        if not isinstance(page, dict) or not isinstance(page.get("data"), list):
+            raise ValueError("invalid price history response")
+        for point in page["data"]:
+            if not isinstance(point, dict):
+                raise ValueError("invalid price history point")
+            t, p = point.get("timestamp"), point.get("price")
+            if (type(t) is not int or t <= 0 or type(p) not in (int, float)
+                    or not 0 <= p <= 1):
+                raise ValueError("invalid price history timestamp or price")
+            points[t] = float(p)
+        pagination = page.get("pagination")
+        if not isinstance(pagination, dict) or type(pagination.get("has_more")) is not bool:
+            raise ValueError("invalid price history pagination")
+        if not pagination["has_more"]:
+            break
+        cursor = pagination.get("next_cursor")
+        if not isinstance(cursor, str) or not cursor or cursor in seen:
+            raise ValueError("missing or repeated price history cursor")
+        seen.add(cursor)
+        params = {**params, "cursor": cursor}
+    timestamps = sorted(points)
+    if daily:
+        timestamps = {t // 86400: t for t in timestamps}.values()
+    return [{"t": t, "p": points[t]} for t in timestamps]
 
 
 def price_history(market_id, interval="max", fidelity=1440):
     """(meta, series) for a market id. YES-token series, oldest first.
 
-    Daily fidelity by default because the CLOB window shrinks as fidelity gets finer:
-    market 3128887 (created 2026-07-27) returns from 2026-08-21 at fidelity=60 and from
-    2026-07-28 at fidelity=1440. The default has to be the one that can see the market's
-    whole life; pass a finer fidelity when the question is about intraday movement.
+    Daily by default for lifetime coverage. Hourly history can be truncated.
 
     Resolving the CLOB token from the market id is the whole point: the prompt used to
     have the agent assemble that URL by hand from `clobTokenIds`, and a hand-assembled
     identifier is where a sibling market substitutes itself — Run 18 answered Bet 16's
     before-vs-after-entry question with the October-31 sibling's series.
     """
-    m = _fetch_market(market_id) or {}
-    tokens = m.get("clobTokenIds")
-    if isinstance(tokens, str):
-        tokens = json.loads(tokens)
+    m = _fetch_market(market_id)
+    if not m or str(m.get("id")) != str(market_id):
+        raise ValueError(f"cannot verify price history market {market_id}")
     meta = {"market_id": str(market_id), "question": m.get("question"),
             "created_at": m.get("createdAt")}
-    if not tokens:
-        return meta, []
-    r = requests.get(CLOB_HISTORY, timeout=30,
-                     params={"market": tokens[0], "interval": interval,
-                             "fidelity": fidelity})
-    pts = r.json().get("history", []) if r.status_code == 200 else []
-    return meta, sorted(((p["t"], float(p["p"])) for p in pts), key=lambda x: x[0])
+    return meta, [(p["t"], p["p"]) for p in yes_history(m, interval, fidelity)]
 
 
 def _day(ts) -> str:
@@ -612,7 +646,7 @@ def format_price_history(meta, series, entry_date=None) -> str:
     head.append(f"{len(series)} point{'s' if len(series) != 1 else ''}, "
                 f"{_day(series[0][0])} to {_day(series[-1][0])} (YES frame)")
     head.append(f"first observed: {series[0][1]:.3f} on {_day(series[0][0])}")
-    # The CLOB returns a window whose span depends on `fidelity`, not the market's life:
+    # A finer history window can start after market creation. In the legacy CLOB,
     # market 3128887 starts 2026-08-21 at fidelity=60 and 2026-07-28 at fidelity=1440,
     # having been created 2026-07-27. Run 18 read the hourly window's left edge and
     # reported "the market opened Aug 21". Say so when the series cannot see that far
@@ -640,7 +674,8 @@ def format_price_history(meta, series, entry_date=None) -> str:
             + "  — everything before this line is what the market already knew.")
     # The path itself, one line per observation, so a claim about the path can be
     # checked against it rather than remembered.
-    body = [f"  {_day(t)}  {p:.3f}" for t, p in series]
+    body = [f"  {datetime.fromtimestamp(t, timezone.utc):%Y-%m-%d %H:%M UTC}  {p:.3f}"
+            for t, p in series]
     return "\n".join(head + ["path (oldest first):"] + body)
 
 
@@ -924,7 +959,10 @@ if __name__ == "__main__":
         # LONGER window, which is what a TRUNCATED warning asks for.
         fidelity = int(sys.argv[4]) if len(sys.argv) > 4 else 1440
         for market_id, entry_date in targets:
-            meta, series = price_history(market_id, fidelity=fidelity)
+            try:
+                meta, series = price_history(market_id, fidelity=fidelity)
+            except (ValueError, requests.RequestException) as exc:
+                raise SystemExit(f"price history unavailable for market {market_id}: {exc}")
             text = format_price_history(meta, series, entry_date=entry_date)
             try:
                 print(text + "\n")

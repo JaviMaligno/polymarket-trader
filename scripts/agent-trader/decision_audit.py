@@ -19,7 +19,8 @@ import transcript_stats
 HERE = Path(__file__).resolve().parent
 DECLINES = HERE / 'declines.jsonl'
 RUNS = HERE / 'research_runs.jsonl'
-REASONS = {'below_threshold', 'insufficient_evidence', 'uncertainty', 'policy', 'concentration'}
+REASONS = {'below_threshold', 'insufficient_evidence', 'uncertainty', 'policy', 'concentration',
+           'record_rejected'}
 
 
 def read_jsonl(path):
@@ -76,6 +77,10 @@ def record_decline(packet, state_path, log_path=DECLINES, fetch_market=None):
     reason_code = packet.get('reason_code')
     if not isinstance(reason_code, str) or reason_code not in REASONS:
         raise ValueError('invalid reason_code')
+    if reason_code == 'record_rejected' and not any(
+            attempt.get('market_id') == market_id and attempt.get('status') == 'rejected'
+            for attempt in state.get('proposal_attempts', [])):
+        raise ValueError('record_rejected requires a rejected proposal for this market in this run')
     reason = entry_gate.text(packet.get('reason'))
     estimates = []
     for key in ('p_hat_yes', 'conservative_p_yes'):
@@ -148,15 +153,9 @@ def latest_declines(rows):
     return list(latest.values())
 
 
-def snapshot(state, raw_transcript, declines, agent_ok=True, event='schedule', entry_audit_ok=True):
-    _run(state)
-    if (type(agent_ok) is not bool or type(entry_audit_ok) is not bool
-            or event not in ('schedule', 'workflow_dispatch', 'local')):
-        raise ValueError('invalid snapshot status/event')
-    stats = transcript_stats.parse(raw_transcript)
-    coverage = state.get('research_coverage')
-    present = isinstance(coverage, dict)
-    candidates = set(coverage or {})
+def decision_gaps(state, declines):
+    """Use identical receipt checks during research and in the final snapshot."""
+    candidates = set(state.get('research_coverage') or {})
     decided = {row['market_id'] for row in latest_declines(declines)
                if row['run_id'] == state['run_id']}
     attempts = state.get('proposal_attempts')
@@ -183,8 +182,19 @@ def snapshot(state, raw_transcript, declines, agent_ok=True, event='schedule', e
     # review on it still does, because those were added to `known` above.
     held = {bet.get('market_id') for bet in state.get('exposure', [])}
     known.update(candidates - held)
-    unlogged = sorted(known - decided)
-    uncovered = sorted(known - candidates)
+    return sorted(known - decided), sorted(known - candidates), len(candidates & decided)
+
+
+def snapshot(state, raw_transcript, declines, agent_ok=True, event='schedule', entry_audit_ok=True):
+    _run(state)
+    if (type(agent_ok) is not bool or type(entry_audit_ok) is not bool
+            or event not in ('schedule', 'workflow_dispatch', 'local')):
+        raise ValueError('invalid snapshot status/event')
+    stats = transcript_stats.parse(raw_transcript)
+    coverage = state.get('research_coverage')
+    present = isinstance(coverage, dict)
+    attempts = state.get('proposal_attempts')
+    unlogged, uncovered, decided = decision_gaps(state, declines)
     return {'run_id': state['run_id'], **_provenance(state),
             'date': entry_gate.timestamp(state['started_at']).date().isoformat(),
             'started_at': state['started_at'], 'snapshot_at': entry_gate.now().isoformat(), 'event': event,
@@ -193,14 +203,14 @@ def snapshot(state, raw_transcript, declines, agent_ok=True, event='schedule', e
             'news_attempted': stats.news_attempted, 'duration_ms': stats.duration_ms,
             'completed': stats.completed, 'agent_ok': agent_ok, 'entry_audit_ok': entry_audit_ok,
             'coverage_present': present, 'coverage_self_reported': True,
-            'candidates_reported': len(candidates) if present else None,
+            'candidates_reported': len(coverage) if present else None,
             'sources_reported': len({url for item in coverage.values() for url in item['source_urls']}) if present else None,
             'criterion_reads_reported': sum(item['criterion_read'] for item in coverage.values()) if present else None,
-            'candidates_with_decisions': len(candidates & decided) if present else None,
+            'candidates_with_decisions': decided if present else None,
             'unlogged_candidate_ids': unlogged if present else None,
             'uncovered_candidate_ids': uncovered if present else None,
             'proposal_attempts': len(attempts) if attempts is not None else None,
-            'independent_reviews': len(reviews), 'bets_placed': len(receipts),
+            'independent_reviews': len(state.get('reviews', [])), 'bets_placed': len(state.get('receipts', [])),
             'audit_complete': present and not unlogged and not uncovered and agent_ok and entry_audit_ok
                               and stats.completed and not stats.last_is_error}
 
@@ -278,6 +288,16 @@ def main(argv=None, env=None):
         result = (record_decline(packet, state_path) if args.command == 'decline'
                   else record_coverage(packet, state_path))
         print(json.dumps(result, ensure_ascii=False, allow_nan=False))
+        if args.command == 'coverage':
+            unlogged, uncovered, _ = decision_gaps(_read_run(state_path), read_jsonl(DECLINES))
+            if unlogged:
+                print('Missing decision receipt (run decline for unplaced candidates): '
+                      + ', '.join(unlogged), file=sys.stderr)
+            if uncovered:
+                print('Missing coverage: ' + ', '.join(uncovered), file=sys.stderr)
+            if unlogged or uncovered:
+                print('Coverage saved. Resolve the gaps and rerun coverage.', file=sys.stderr)
+                return 1
         return 0
     row = snapshot(_read_run(state_path), Path(args.transcript).read_text(encoding='utf-8'),
                    read_jsonl(args.declines), args.agent_ok == '1', args.event,

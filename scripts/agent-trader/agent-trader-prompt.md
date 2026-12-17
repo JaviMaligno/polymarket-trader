@@ -137,10 +137,10 @@ Working dir: `scripts/agent-trader/`. The harness is `agent_trader.py`. Bets log
 
    **Before calling any price stale, anchored or mispriced, pull that market's own price
    history** and state what the path did since the news that motivates your view:
-   `https://clob.polymarket.com/prices-history?market=<clobTokenId>&interval=max&fidelity=60`
-   (`clobTokenIds` comes from the Gamma market; index 0 is YES). Two observations taken the
-   same day say nothing about movement since a story broke — that is a claim about a time
-   series and needs the series. A path that has been repricing AGAINST your thesis for days
+   `python agent_trader.py history <market_id> "" 60` (hourly YES prices). For a longer
+   path run `python agent_trader.py history <market_id>`. Report any retrieval failure.
+   Two observations taken the same day say nothing about movement since a story broke.
+   Use the time series. A path that has been repricing AGAINST your thesis for days
    is evidence, not noise: say what the market learned that you have not.
 
    **A large declared edge is a claim about the crowd, and the crowd gets the benefit of
@@ -232,6 +232,9 @@ Working dir: `scripts/agent-trader/`. The harness is `agent_trader.py`. Bets log
    `run_in_background`. This is a single non-interactive turn: no notification ever arrives,
    so ending your turn to "wait for the reviewer" ends the run with no lessons written
    (2026-09-28). If it returns an error or a veto, record that in lessons and continue.
+   If a proposal remains rejected, also submit a quoted decline with reason code
+   `record_rejected`, the actual rejection reason and the original estimates. This
+   requires a rejected attempt for this market in this run. Keep missing estimates null.
    **Never pass the rationale as a shell argument** and never inline it in a `python -c`
    string: bash expands `$4`, `$1`, `$7` inside double quotes, which silently ate the
    leading digit of every dollar figure in four bets' rationales ("$4.7M" → ".7M").
@@ -252,6 +255,11 @@ Working dir: `scripts/agent-trader/`. The harness is `agent_trader.py`. Bets log
    coverage; the operator also sees independently counted fetches and logged decisions.
    On a continuation, submit additional/updated candidates: coverage merges by market
    ID, and repeat visits do not count as new candidates.
+   Check the command's exit status. If it lists gaps, coverage is saved. Supply any
+   missing coverage and submit a real decline receipt for each unplaced candidate
+   missing a decision, even when the evidence was too weak to estimate a probability.
+   Rerun coverage to verify. If blocked, report the unresolved IDs and errors in
+   lessons and your summary. Never delete a candidate or invent a decision.
 
 6. **Print a short summary** of bets placed/declined and the running record. (The
    workflow commits `bets.jsonl` + `lessons.md`. **Never run `git commit`, `git add` or

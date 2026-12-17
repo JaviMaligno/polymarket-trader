@@ -216,7 +216,9 @@ line per candidate and the source that decided it, and end with an updated \
 above the end of the file.
 Record each researched decline with `decision_audit.py decline` and merge the additional \
 candidate/source coverage with `decision_audit.py coverage`, as the original instructions \
-require. Do not count blocked pages or headlines as opened sources.
+require. Resolve missing receipts and coverage IDs reported by the command, including \
+from earlier passes, then rerun coverage. Report any remaining gaps. Do not count blocked \
+pages or headlines as opened sources.
 """
 
 

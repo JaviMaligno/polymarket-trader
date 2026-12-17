@@ -72,6 +72,20 @@ class DecisionAuditTests(unittest.TestCase):
         for key in ('p_hat_yes', 'conservative_p_yes', 'raw_edge', 'conservative_edge'):
             self.assertIsNone(row[key])
 
+    def test_rejected_record_requires_a_real_rejection_and_a_quoted_receipt(self):
+        p = dict(packet(), reason_code='record_rejected', reason='History HTTP 410')
+        for attempts in ([], [{'market_id': 'other', 'status': 'rejected'}],
+                         [{'market_id': '123', 'status': 'started'}]):
+            self.s['proposal_attempts'] = attempts
+            entry_gate.save_run(self.state_path, self.s)
+            with self.assertRaises(ValueError):
+                self.record(p)
+        self.s['proposal_attempts'] = [{'market_id': '123', 'status': 'rejected'}]
+        entry_gate.save_run(self.state_path, self.s)
+        row = self.record(p)
+        self.assertEqual(row['reason_code'], 'record_rejected')
+        self.assertAlmostEqual(row['entry'], .49)
+
     def test_malformed_inputs_never_write(self):
         invalid = [{'p_hat_yes': True}, {'p_hat_yes': float('nan')},
                    {'p_hat_yes': 1.1}, {'conservative_p_yes': .40},

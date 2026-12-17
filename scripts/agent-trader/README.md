@@ -51,7 +51,7 @@ Individual commands, if you prefer them raw:
 | `python metrics.py` | Calibration, by-confidence, cost-aware bootstrap verdict | no | — |
 | `python metrics.py --operator` | The same **plus the YES/NO split**. Operator-only — see `HYPOTHESIS-side-bias.md` | no | — |
 | `python agent_trader.py history --open` | Price path of each open position's own market, headed by its id, question and creation date | yes | — |
-| `python agent_trader.py history <market_id> [entry_date] [fidelity]` | The same for one market. A **coarser** fidelity returns a **longer** window | yes | — |
+| `python agent_trader.py history <market_id> [entry_date] [fidelity]` | YES prices from Data API v2. Default daily view takes the last observation per UTC day from the full 12-hour series. Use `"" 60` for the hourly window used by the entry gate. | yes | — |
 | `python lessons_guard.py <before> lessons.md` | Enforce append-only on the learning history; restores the prefix and keeps new sections | no | `lessons.md` |
 | `python agent_trader.py metrics <YYYY-MM-DD>` | Same, and appends the dated row to `metrics.jsonl` | no | `metrics.jsonl` |
 | `python agent_trader.py candidates --research` | Liquid, ≤45d, spread ≤3%, non-sports candidate markets | yes | — |
@@ -75,11 +75,17 @@ Null estimates are allowed for evidence/uncertainty vetoes; `below_threshold` re
 a conservative calculation strictly below the existing 5% gate. An above-threshold
 calculation cannot be recorded as a threshold failure. Declines never place a bet.
 Repeated receipts retain history; reporting uses the latest per run/market.
+For a rejected proposal, use `record_rejected` with the genuine reason and estimates.
+It requires a matching rejected attempt in this run and the usual fresh quote.
+An attempt by itself never counts as a receipt.
 
 Before finishing (and after continued research), submit `coverage.example.json` via
 `python decision_audit.py coverage <packet.json>`. It merges the candidate IDs,
 criterion-read flags and opened source URLs into private run state. The coverage is
 explicitly self-reported. Blocked pages and headlines do not qualify as opened sources.
+After saving, the command checks the entire run and exits nonzero on gaps. Add
+missing receipts or coverage for the listed market IDs and repeat the command.
+If a quote is unavailable, report the unresolved ID and preserve the incomplete audit.
 The runner snapshots research counts and decision coverage after final run checks;
 missing coverage or unlogged candidates are surfaced as incomplete, not inferred zero.
 
