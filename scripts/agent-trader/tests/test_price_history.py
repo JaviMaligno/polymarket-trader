@@ -15,16 +15,17 @@ substitutes itself. So the harness resolves the token from the market id and pri
 series under a header naming that id, its question and its creation date — which makes a
 quote from the wrong market visible in the quote itself.
 
-The fetch is a thin wrapper; what these tests pin is the rendering, because that is what
-ends up in lessons.md.
+Tests cover the Data API pages and the rendering that ends up in lessons.md.
 """
 from __future__ import annotations
 import sys
 import unittest
+from unittest.mock import Mock, patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import agent_trader as trader
 from agent_trader import format_price_history  # noqa: E402
 
 META = {"market_id": "3128887", "question": "US announces end of Iranian blockade?",
@@ -37,7 +38,61 @@ SERIES = [
 ]
 
 
+@patch.object(trader, '_fetch_market', return_value={'id': '123', 'clobTokenIds': '["yes", "no"]'})
+class DataApiTests(unittest.TestCase):
+    def test_sibling_market_cannot_supply_history(self, market):
+        with self.assertRaisesRegex(ValueError, 'market 456'):
+            trader.price_history('456')
+
+    def page(self, points, cursor=None):
+        response = Mock(status_code=200)
+        response.json.return_value = {
+            'data': [{'timestamp': t, 'price': p} for t, p in points],
+            'pagination': {'has_more': cursor is not None, 'next_cursor': cursor}}
+        return response
+
+    def test_full_daily_path_follows_cursor_and_keeps_last_observation(self, market):
+        pages = [self.page([(86400, .1), (129600, .2)], 'next'),
+                 self.page([(172800, .3)])]
+        with patch.object(trader.requests, 'get', side_effect=pages) as get:
+            meta, series = trader.price_history('123')
+        self.assertEqual(meta['market_id'], '123')
+        self.assertEqual(series, [(129600, .2), (172800, .3)])
+        first, second = get.call_args_list
+        self.assertEqual(first.args[0], 'https://data-api.polymarket.com/v2/prices-history')
+        params = first.kwargs['params']
+        self.assertEqual(params['token_id'], 'yes')
+        self.assertEqual(params['bucket_seconds'], 43200)
+        self.assertNotIn('cursor', params)
+        self.assertEqual(second.kwargs['params']['cursor'], 'next')
+
+    def test_http_failure_is_not_no_history(self, market):
+        page = Mock(status_code=410)
+        page.raise_for_status.side_effect = trader.requests.HTTPError('410 Gone')
+        with patch.object(trader.requests, 'get', return_value=page):
+            with self.assertRaisesRegex(trader.requests.HTTPError, '410 Gone'):
+                trader.price_history('123')
+
+    def test_invalid_or_repeated_cursor_never_returns_partial_history(self, market):
+        for cursor in ('', 'same'):
+            page = self.page([(86400, .1)], cursor)
+            with patch.object(trader.requests, 'get', side_effect=[page, page]):
+                with self.assertRaisesRegex(ValueError, 'cursor'):
+                    trader.price_history('123')
+
+    def test_bad_price_fails_closed(self, market):
+        for price in (float('nan'), -1, 1.01, True, None):
+            with patch.object(trader.requests, 'get', return_value=self.page([(86400, price)])):
+                with self.assertRaisesRegex(ValueError, 'history'):
+                    trader.price_history('123')
+
+
 class HeaderTests(unittest.TestCase):
+    def test_hourly_path_displays_observation_times_in_utc(self):
+        out = format_price_history(META, [(86400, .3), (90000, .4)])
+        self.assertIn("1970-01-02 00:00 UTC", out)
+        self.assertIn("1970-01-02 01:00 UTC", out)
+
     def test_header_names_the_market_that_produced_the_series(self):
         out = format_price_history(META, SERIES)
         self.assertIn("3128887", out)

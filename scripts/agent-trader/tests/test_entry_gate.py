@@ -299,15 +299,24 @@ class EntryGateTests(unittest.TestCase):
                     self.gate.critical_review({})
 
     def test_history_must_straddle_news(self):
-        response = type('Response', (), {'raise_for_status': lambda self: None,
-            'json': lambda self: {'history': [{'t': 1788700000, 'p': .4}]}})()
+        response = self.history_response([{'t': 1788700000, 'p': .4}])
         with patch.object(self.gate.requests, 'get', return_value=response):
             with self.assertRaisesRegex(ValueError, 'history'):
                 self.gate.fetch_history(MARKET, proposal()['news_at'])
 
     def history_response(self, points):
         return type('Response', (), {'raise_for_status': lambda self: None,
-            'json': lambda self: {'history': points}})()
+            'json': lambda self: {
+                'data': [{'timestamp': p['t'], 'price': p['p']} for p in points],
+                'pagination': {'has_more': False}}})()
+
+    def test_gate_uses_hourly_yes_history_and_preserves_review_format(self):
+        points = [{'t': 1788600000, 'p': .3}, {'t': 1788700000, 'p': .4}]
+        with patch.object(self.gate.requests, 'get', return_value=self.history_response(points)) as get:
+            self.assertEqual(self.gate.fetch_history(MARKET, proposal()['news_at']), points)
+        self.assertEqual(get.call_args.args[0], 'https://data-api.polymarket.com/v2/prices-history')
+        self.assertEqual(get.call_args.kwargs['params']['token_id'], 'token1')
+        self.assertEqual(get.call_args.kwargs['params']['bucket_seconds'], 3600)
 
     def test_market_created_after_the_news_needs_only_its_full_path(self):
         # Pakistan-Afghanistan, Run 23: the strikes predate the market, so no series

@@ -28,6 +28,7 @@ class DecisionAuditCLITests(unittest.TestCase):
                 'import sys\nfrom pathlib import Path\n'
                 f'sys.path.insert(0, {str(HERE)!r})\n'
                 'import decision_audit as audit\n'
+                f'audit.DECLINES = Path({str(log)!r})\n'
                 'original = audit.record_decline\n'
                 'def record(packet, state_path):\n'
                 f'    return original(packet, state_path, log_path=Path({str(log)!r}), '
@@ -43,6 +44,13 @@ class DecisionAuditCLITests(unittest.TestCase):
                 return result
 
             packet = root / 'packet.json'
+            candidate = dict(market_id='123', criterion_read=True, source_urls=[])
+            packet.write_text(json.dumps({'candidates': [candidate]}), encoding='utf-8')
+            pending = command('coverage', packet, success=False)
+            self.assertIn('123', pending.stderr)
+            self.assertIn('decline', pending.stderr)
+            self.assertIn('123', json.loads(state.read_text(encoding='utf-8'))['research_coverage'])
+            self.assertFalse(log.exists())
             data = dict(market_id='123', side='NO', p_hat_yes=.46, conservative_p_yes=.48,
                         reason_code='below_threshold', reason='Fixture: conservative edge 0.03.',
                         source_urls=['https://example.org/QA-agent-trader-source'], criterion_read=True)
@@ -76,6 +84,16 @@ class DecisionAuditCLITests(unittest.TestCase):
             before = runs.read_bytes()
             command('snapshot', transcript, '--declines', log, '--runs', runs, '--rehearsal')
             self.assertEqual(runs.read_bytes(), before)
+
+            # A continuation must check all passes without manufacturing receipts.
+            packet.write_text(json.dumps({'candidates': [dict(candidate, market_id='456')]}),
+                              encoding='utf-8')
+            pending = command('coverage', packet, success=False)
+            self.assertIn('456', pending.stderr)
+            self.assertNotIn('123', pending.stderr)
+            self.assertEqual(len(log.read_text(encoding='utf-8').splitlines()), 1)
+            response = command('snapshot', transcript, '--declines', log, '--runs', runs, '--rehearsal')
+            self.assertEqual(json.loads(response.stdout)['unlogged_candidate_ids'], ['456'])
 
 
 if __name__ == '__main__':

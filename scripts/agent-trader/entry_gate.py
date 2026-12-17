@@ -236,11 +236,7 @@ def fetch_market(market_id):
 
 
 def fetch_history(market, news_at):
-    token = json.loads(market['clobTokenIds'])[0]
-    response = requests.get('https://clob.polymarket.com/prices-history', params={
-        'market': token, 'interval': 'max', 'fidelity': 60}, timeout=30)
-    response.raise_for_status()
-    history = response.json()['history']
+    history = trader.yes_history(market, fidelity=60)
     # A price path must straddle the motivating news; no inferred stale-price claims.
     news = timestamp(news_at).timestamp()
     if len(history) < 2 or not any(h['t'] >= news for h in history):
