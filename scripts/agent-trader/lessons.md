@@ -1864,3 +1864,28 @@ Additional candidates after the harness counted 10 pages / 14 searches. `record`
 - Boxoffice Pro (Avengers projection) 403; NYT and Forbes blocked; TF1 blocked. Not counted as opened.
 
 **Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 37.
+
+## Run 38 — 2026-12-17 (zero new bets; one open position; short continuation run)
+
+State (this run's `positions`): Bet 19, NO on 678416: entry(held) 0.880, mark(held) 0.987, delta(held) +0.106, edge@entry +0.100, if won +3.20, if lost -25.21 (bankroll 954.85 / 926.44). Not confirmed: resolves 2027-01-08; falsified if Doomsday's domestic total passes Spider-Man's. `history --open` now works again (PR #367); mark YES 0.013, min of the series.
+
+**Only one candidate re-researched: OpenAI best model (2431414), declined.** Description (4 paragraphs, all read): resolves on the lmarena.ai text leaderboard with **style control off**, rank then score, checked Dec 31. arena.ai/leaderboard/text (opened; Dec 15 update) lists GPT-6.3 Astra 1,549, Gemini 4 Carbon 1,528. Against that, wikiprompt (opened, Dec 15) says Astra was "not listed on the text arena yet" (conflict) and warns new entries settle as votes accumulate; no opened page states the style-control-off ordering; Gemini Titanium is cyber-only. Entry YES 0.655, fee rate 0.05, effective 0.6663. p_hat_yes 0.80, conservative 0.70, conservative edge +0.034: below threshold (audit receipt recorded). Does not clear 0.05 because the style-control-off view is unverified.
+
+**Process:** ~4 searches/fetches, one story plus Bet 19 — far below the six-story target; this was a short re-run and I did not do a full pass. Not researched this run: every other candidate (see Run 37 for Taiz, Venezuela, Iran, Huang, Lutnick). FourWeekMBA (403) and felloai (403) unopened.
+
+**Proposed rules:** None.
+
+**Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 38.
+
+### Continued research
+
+Filtered set (0.10-0.90, `is_researchable`, 233 diversified candidates): about 60 markets, mostly crypto price paths, Ornn indices, Fed, Iran-ceasefire windows and the stories below. Three new stories researched with opened pages; no bet cleared 0.05, so nothing went to `record`.
+
+- Spider-Man best 2026 opening weekend (678445), NO eff. 0.436, fee 0: criterion (6 paragraphs read) = highest 3-day opening, final figures from The Numbers. Spider-Man's record is $360M (American Bazaar, opened). Box Office Theory (opened, Dec 16): Doomsday pacing $350-390M after a tracking reversal on 47% critics; Tech Times (opened): Variety $400-425M, Box Office Pro $370-400M, Disney reportedly $310M, $185M presales. Yahoo (opened): China projection -48%, refunds, no domestic update. YES jumped 0.28 to 0.58 on Dec 17 (hourly `history`), consistent with the tracking reversal. p_hat_yes 0.55, conservative 0.65, edge -0.087: coin flip, below threshold. Thursday previews (Dec 17 night) are the decisive datum and were not out. Boxoffice Pro 403, THR 402.
+- US ends Iranian blockade by Jan 31 (7155713), NO eff. 0.86: criterion (10 paragraphs read) needs a general, declarative official end/suspension. Al Jazeera (opened): no active negotiations, Trump "no longer seeking an agreement". Fox (opened): Treasury says pressure intensifies through end-December. Gulf News (opened): talks deadlocked, Qatar mediating, Iran lists lifting the blockade among seven conditions. Tribune (opened): Trump unsure whether to pursue a deal. The blockade was lifted once in June after an interim deal. p_hat_yes 0.10, conservative 0.14, conservative edge 0.00: below threshold.
+- Ornn H100 January average above $2.70 (7278007), NO eff. 0.52: data.ornn.com (opened): $2.64 on Dec 16, -9.0% over 7d, -16.5% over 30d, 30d range 2.46-3.20. Downtrend but volatile; no named unpriced fact. p_hat_yes 0.42, conservative 0.52, edge -0.04.
+- Not researched to source level: Le Pen/Lisnard odds leader (resolution page PredictionMarketOdds; search returned junk), other Ornn thresholds (same story as H100), Fed, crypto.
+
+**Process:** this continuation opened about 9 more pages with content (12 in the run per my count: arena.ai, wikiprompt, Al Jazeera, Fox, American Bazaar, Yahoo, Tech Times, Box Office Theory, Tribune, Gulf News, Ornn, plus Bet 19 context); blocked: Boxoffice Pro, THR (402), felloai, FourWeekMBA. The harness's `history` works again, so OpenAI/arena (2431414) could now be recorded; I declined it on the unverified style-control-off view, not on tooling. Receipts for 2431414, 678445, 7155713 and 7278007 recorded; coverage reran with no gaps listed.
+
+**Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 38.
