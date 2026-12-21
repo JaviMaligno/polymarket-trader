@@ -12,55 +12,96 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-15 (cloud routine, chained from run 49521756245 — Mon 12-14 cron, Run 36)._
+_Updated 2026-12-21 (cloud routine, chained from run 50905134774 — Mon 12-21 cron, Run 39; also
+covers Runs 37-38 of 12-17, whose chained reviews never landed here)._
 
-- **Record:** 19 bets, 18 resolved, 11-7, P&L −$48.35, bankroll $951.65, verdict `too_few`
-  (mean −$2.69/bet, CI [−11.46, +6.17]). **1 open ($25):**
-  - Bet 19, NO on 678416 (Avengers: Doomsday top **domestic calendar-2026** gross, Box Office
-    Mojo as of Dec 31) at 0.880, fee 0.07, p̂ YES 0.02; if won +$3.20, if lost −$25.21. Ends
-    2027-01-08. 12-15: YES 0.163 (bid/ask 0.161/0.164), back down from 0.371 on 12-11; neither
-    the agent nor I found why (Doomsday opens Dec 18; the opening-weekend ≥$400M market is at
-    0.85). The entry p̂ 0.02 still looks overconfident whatever the outcome (see 12-11 entry).
-    CLOB `prices-history` empty for this market (upstream gap).
-- **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. Since 12-01:
-  per-market fees (#360) + six-stories shortlist (#361); side-bias count of this regime still 0
-  bets (Runs 33-36). GitHub delays: Run 33 ~19 h, Run 34 ~13.8 h, Run 35 ~17.4 h, Run 36 ~21.6 h.
-- **Funnel:** Run 36: 7 candidates/stories, 8 receipts (6 below threshold, 2 insufficient
-  evidence on the same market 3399468), 0 proposals; no conservative edge above −0.01. First pass
-  only 1 page with content and 2 stories: it read the 60 printed rows of the `candidates`
-  listing as the whole list ("only 5 of 231 in 0.10-0.90"; the full list had ~75, ~12 of them
-  non-noise) and then widened to 0.04-0.06 longshots, where a NO at ≥0.95 cannot clear 0.05 by
-  construction. Fixed (#366) + rule/correction. Runs since 11-02: 14, bets 2 (≈0.5 bets/week).
-- **Forecast scoring (#356):** 33 forecasts, 17 resolved / 10 stories, Brier agent 0.2837 vs
-  market 0.2669 (diff +0.017, 97.5 % CI [−0.016, +0.055]), `collecting` (first look at 50 / 25
-  stories). Run 36 added 3 outcomes (6947944, 2243897 YES; 6364436 NO). Clusters unchanged:
-  Run 36's new markets (1117222 Cuba, 6072056 Anthropic valuation, 666824 US-Vietnam) are
-  singletons; the rest already mapped.
-- **November window: closed 2026-12-01 (operator, "sí a todo").** Keep the 0.05 bar on the
-  conservative estimate, sizing and model; forecast scoring is the headline metric.
-- **Fees:** per-market `feeSchedule.rate` since #360; Run 36 receipts consistent (the prose
-  said "fee 0" for 6072056; its receipt correctly uses 0.05).
-- **Cloud network:** Gamma, CLOB and job logs reachable anonymously; `gh api` (REST) works,
-  including PR create/merge. No `mcp__github__*` tools in this environment.
+- **Record:** 20 bets, 18 resolved, 11-7, P&L −$48.35, bankroll $951.65, verdict `too_few`
+  (mean −$2.69/bet, CI [−11.46, +6.17]). **2 open ($50):**
+  - Bet 19, NO on 678416 (Avengers: Doomsday top domestic calendar-2026 gross, BOM, Dec 31) at
+    0.880; YES 0.007 (Doomsday opened $365M vs Spider-Man's $437M; Spider-Man ~$935M+ total).
+    Effectively won: +$3.20 at resolution (ends 2027-01-08).
+  - Bet 20, YES on 2431414 (OpenAI has the best Arena text model, **style control off**, Dec 31
+    12:00 ET) at 0.602, fee 0.4975, p̂ 0.78 (reviewer 0.76), reviewed edge +0.146; if won
+    +$16.03, if lost −$25.50. Ends 2027-01-01. Placed 21:42 UTC, ~2 h after the Opus/Sonnet 5.6
+    launch moved it 0.78 → 0.57. Weak points: on the resolution view the lead over Gemini 4 Carbon
+    is 8 points, from a URL the agent built itself ("summarizer-derived, weak"); the headline
+    24-46 points are the style-control-ON view; the reviewer called that page "opened" without the
+    caveat. It bets against a same-hour repricing, which `rules.md` (Bet 14) warns about.
+    Arena is not reachable from the review environment (proxy 403).
+- **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. Since 12-01: per-
+  market fees (#360) + six-stories shortlist (#361); #367 (operator, 12-17: Data API v2 price
+  history + `record_rejected` receipts) is a repair, not a regime change. Count of this regime:
+  1 placed (Bet 20), 0 resolved. GitHub delays: Run 37 ~5.2 h, Run 39 ~8.5 h.
+- **Funnel:** Run 37: 8 candidates, `record` blocked by HTTP 410 (OpenAI proposal never reached the
+  reviewer), audit incomplete. Run 38 (dispatch): 4 candidates, 0 proposals. Run 39: 4 candidates,
+  3 insufficient evidence, 2 proposal attempts, 1 review, 1 bet. Six-story target missed in all three
+  first passes. Runs since 11-23: 10, bets 2 (≈0.5 bets/week).
+- **Forecast scoring:** 38 forecasts, 18 resolved / 10 stories, Brier agent 0.2686 vs market
+  0.2533 (diff +0.015, 97.5 % CI [−0.016, +0.054]), `collecting` (first look at 50 / 25 stories;
+  at ~3.5 resolutions and ~2 new stories a week, around mid/late Feb 2027). Clusters: +Iran
+  (7745901, 7155713), +Nvidia-Huang (6999516), new `avengers-doomsday-box-office-2026` (678416,
+  678445, 6439064) and `lmarena-best-model-dec-2026` (2431412-4).
+- **Verdict bar reached ~Jan 8** when Bets 19 and 20 resolve (20 resolved). It will read `no_edge`
+  in every case (both win: mean −$1.46/bet; Bet 20 loses: −$3.53), with a CI that straddles 0.
+  The review that reaches it brings the decision with numbers (forecast scoring stays the headline,
+  operator 12-01).
+- **November window: closed 2026-12-01** (bar 0.05 on the conservative estimate, sizing, model).
+- **Cloud network:** Gamma, CLOB and job logs reachable; `gh api` (REST) works; arena.ai blocked.
 
 ### ⏰ Pendientes
 
-1. **Bet 19 post-mortem (~Jan 1-8):** if it loses, append a lessons correction on the entry
-   p̂ (record-opening + holiday multiple not modelled). Fold the Run 31 calendar-year/domestic
-   rule then. Even if it wins, note the p̂ 0.02 vs a market that traded 0.12-0.37.
-2. **#366 effect (Run 37):** its candidate count must come from the full filtered list (dozens
-   in 0.10-0.90 before noise), not the printed rows; the shortlist should reach six stories in
-   the first pass without longshot padding.
-3. **Blocked publishers:** Run 36 1/7 candidates insufficient evidence (below the 50 % trigger),
-   but 10 outlets blocked/empty and a first pass with 1 page. If a run is ≥50 % insufficient
-   evidence from blocking again, implement a fetch fallback (inside Authority, 11-26 note).
-4. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
-5. **Near-miss band:** 1796706 / 666659 / 7287077 / 5426105 (Dec 31).
-6. **Review fire on skipped catch-up (PR #363):** confirm the next skipped catch-up (2027-01-02)
-   logs "nothing to review" and fires no routine.
-7. **Verdict bar:** 18/20 resolved. Bet 19 (Jan 8) + one more resolved bet reaches 20.
+1. **Bet 20 post-mortem (Jan 1-2):** if it loses, append a lessons correction: the edge rested on
+   the wrong leaderboard view and on fading a same-hour repricing. If it wins, still note the
+   8-point weak-source lead. Check whether Opus 5.6 listed on Arena and where.
+2. **Bet 19 post-mortem (~Jan 8):** expected win; note p̂ 0.02 vs a market that traded 0.12-0.37.
+   Fold the Run 31 calendar-year/domestic rule then.
+3. **Verdict at n=20 (~Jan 8):** bring the decision (it will read `no_edge`), with the forecast state.
+4. **Missing reviews of 12-17:** Runs 37 and 38 fired the routine (HTTP 200, sessions
+   cse_01XZy58VqMuVPynvxCXtim2f and cse_01XZy58X6gfTSwMNS2984ys2) and the Fri 12-18 backup should
+   have caught them; none committed here. Next chained run: confirm its review lands.
+5. **Six stories:** missed in Runs 37-39 first passes (5, 1, 4 stories). If Run 40 misses again,
+   look at per-candidate orchestration (the skill's next lever).
+6. **Blocked publishers:** Run 39 3/4 insufficient evidence, but blocking was decisive in ~2/4
+   (Variational: X 402, no fallback would reach it; Rubio: Politico/Independent; Maduro is the Bet 15
+   sibling pattern). Decided not to build the fallback yet. If Run 40 or 41 is ≥50 % insufficient
+   evidence caused by blocked publisher pages (not X), implement it (inside Authority, 11-26 note).
+7. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
+8. **Near-miss band (all resolve Dec 31, check Jan 1-2):** 1796706 Lutnick (YES 0.028), 666659
+   Hegseth (0.047), 7287077 Huang (0.008), 5426105 Syria-Yemen (0.075).
+9. **Review fire on skipped catch-up (PR #363):** confirm the 2027-01-02 catch-up skips and fires
+   nothing.
 
 ## Histórico
+
+### 2026-12-21 — cloud routine, chained from run 50905134774 (Mon 12-21 cron, Run 39) + Runs 37-38
+
+- Step 0, three runs, all ran the LLM (AGENT_OK=1, new `## Run` sections, lessons guard OK, no
+  failure signatures; the `--oprator` line is a workflow test):
+  - 50124867495 (schedule, Thu 12-17, created 18:20 UTC, start 9c2ccb7, commit c93db73): Run 37,
+    16 searches, 15 pages with content over 2 passes (10 before the resume), decoder 105/106. Audit
+    incomplete: 2431414 (rejected by `record`) and 6439064 without receipts.
+  - 50134601636 (operator dispatch after #367, start e3195e4, commit 3168d28): Run 38, 10 searches,
+    13 pages over 2 passes (3 before the resume), audit complete.
+  - 50905134774 (schedule, Mon 12-21, created 21:37 UTC, start 3168d28, commit b06342b): Run 39,
+    13 searches, 14 pages in one pass, decoder 73/74, audit complete, Bet 20 placed.
+- Found: the retired CLOB `prices-history` (HTTP 410) blocked every `record` from about Runs 35-36
+  until #367; the 12-11 and 12-15 reviews read the empty history as an upstream gap and missed it.
+  The operator fixed it the same day (#367). Rule folded so the agent reads the status code.
+- Found: Runs 37 and 38 fired the review routine (HTTP 200) but no review reached this log, and the
+  Fri 12-18 backup did not either → ⏰4. I cannot see those sessions from here.
+- Integrity OK: 20 rows, settlement formula matches on 18 resolved, Σpnl −$48.35 = metrics 12-21 row
+  ($951.65). No open bet past its end date (no evaluate needed); forecast update on a snapshot: +0
+  (Run 37 had already added 6367369 YES). Quoted if won/lost/bankroll for Bets 19-20 match
+  `positions`. Gamma at review time: 2431414 bid/ask 0.601/0.602, Anthropic 0.365, Google 0.038.
+- Bet 20 narrative check (see Estado actual): plausible but weaker than its rationale reads; ⏰1.
+  Concentration OK (unrelated to Bet 19). No injected instructions in run text (the agent's own
+  conflict note about Anthropic is a disclosure, not an instruction). Blind intact; suite 329 OK.
+- ⏰ closed: #366 effect CONFIRMED (Run 38 counted ~60 in the full filtered set); six stories
+  PARTIAL → ⏰5; audit-incomplete of Run 37 CLOSED by #367 (Runs 38-39 complete); blocked publishers
+  PARTIAL → ⏰6; near-miss band still open (all four end Dec 31) → ⏰8.
+- Done: observation rows (Runs 37, 38, 39); clusters +9 markets; 2 rules folded into `rules.md`
+  (Run 37 HTTP status, Run 39 sibling news). No lessons correction (no resolution).
+- Asked: nothing; heads-up that the verdict bar arrives ~Jan 8 and will read `no_edge`.
 
 ### 2026-12-15 — cloud routine, chained from run 49521756245 (Mon 12-14 cron, Run 36)
 
