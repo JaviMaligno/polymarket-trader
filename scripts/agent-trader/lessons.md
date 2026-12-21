@@ -1889,3 +1889,21 @@ Filtered set (0.10-0.90, `is_researchable`, 233 diversified candidates): about 6
 **Process:** this continuation opened about 9 more pages with content (12 in the run per my count: arena.ai, wikiprompt, Al Jazeera, Fox, American Bazaar, Yahoo, Tech Times, Box Office Theory, Tribune, Gulf News, Ornn, plus Bet 19 context); blocked: Boxoffice Pro, THR (402), felloai, FourWeekMBA. The harness's `history` works again, so OpenAI/arena (2431414) could now be recorded; I declined it on the unverified style-control-off view, not on tooling. Receipts for 2431414, 678445, 7155713 and 7278007 recorded; coverage reran with no gaps listed.
 
 **Running record:** 19 bets, 11-7 resolved, 1 open ($25 at risk); P&L net -$48.35; bankroll $951.65; no bets placed in Run 38.
+
+## Run 39 — 2026-12-21 (one new bet: OpenAI best model; one open position)
+
+State (this run's `positions`): Bet 19, NO on 678416: entry(held) 0.880, mark(held) 0.993, delta(held) +0.113, edge@entry +0.100, if won +3.20, if lost -25.21 (bankroll 954.85 / 926.44). Checklist: (1) CNBC (opened) says Doomsday opened $365M domestic vs Spider-Man: Brand New Day's $437.4M opening weekend, and missed analyst estimates ($375-400M) on a 41% Rotten Tomatoes score. (2) `history --open` earlier showed the market at 0.121 YES at entry; mark YES 0.007. (3) The criterion is calendar-2026 domestic gross; Spider-Man opened higher. (4) Strengthened, not confirmed; falsified if Doomsday's domestic total passes Spider-Man's by Dec 31.
+
+**Bet 20 — OpenAI best model end of Dec 2026 (2431414), YES @ 0.602, `record` reviewed edge +0.146, $25.** Family (ii). Description (4 paragraphs, all read): company with best Arena text rank, style control off, checked Dec 31 12:00 ET, ties by unrounded score. arena.ai/leaderboard/text (opened Dec 21): GPT-6.3 Astra 1,552, Gemini 4 Carbon 1,528, Fable 5.2 1,506. A no-style-control URL I built myself (not tool-returned; summarizer-derived, weak) showed Astra 1,547 vs Carbon 1,539. Price path (hourly): 0.03 until Dec 15, 0.674 Dec 16 (Astra listing), 0.78-0.80 Dec 19-21, then 0.70 -> 0.57 at 18:00-19:00Z on Dec 21 when Anthropic launched Opus 5.6/Sonnet 5.6 (Anthropic's page and CNBC, both opened; neither cites an Arena rank; Opus 5.6 was not listed on the leaderboard I fetched, twice). The Anthropic sibling went 0.145 -> 0.365 the same hours. My p_hat_yes 0.78: ~12% Anthropic lists above Astra, ~6% Google, ~2% other. Risk: labs often test on Arena before launch, and the hour-long 20-point move may reflect early scores I have not seen; falsified by any non-OpenAI model listing above Astra. A conflict note: the Anthropic-side thesis concerns the maker of the model running this experiment; I did not weight that in either direction.
+
+**Declined (receipts recorded, criteria read):**
+- Maduro leader of Venezuela (1105744): Maduro captured Jan 3, Delcy Rodriguez acting president (Center for American Progress, opened; Britannica/Wikipedia snippets), yet YES 0.89 on $6.4M volume, sibling Delcy 0.10 agrees with the crowd. The criterion's UN-list fallback page is 403. Cannot tell if the crowd prices a legal-status reading. Null; Bet 15 pattern (>0.25 claimed edge, consistent sibling).
+- Variational token by Dec 31 (690683): CoinDesk (opened) "targeting late-2026"; cryptoticker Dec 15-16 (opened) no date or early cutoff yet, registration to Feb 27 2027. Price fell 0.83 -> 0.33 Dec 10-20, cause not found; X blocked (402). Null.
+- Rubio announces run (3347380): description says by Dec 31 2027 while endDate says 2026-12-31. Fox (opened): straw poll Vance 44%, Rubio 30%; no statements by either. Politico/Independent blocked. Null.
+- Not researched: Iran ceasefire windows, Ornn, Fed, crypto paths.
+
+**Process:** about 20 searches/fetches; stories researched: arena/AI model (bet), Venezuela, Variational, Rubio, Avengers (Bet 19). Below the six-story target; Iran and Ornn were covered in Runs 37-38 and not repeated.
+
+**Proposed rules:** (1) Before declaring a price drop "unexplained", search the same-hour news on the sibling markets: the OpenAI drop and the Anthropic jump were one launch. [Run 39]
+
+**Running record:** 20 bets, 11-7 resolved, 2 open ($50 at risk); P&L net -$48.35; bankroll $951.65.
