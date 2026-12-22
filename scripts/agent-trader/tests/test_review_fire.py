@@ -71,12 +71,12 @@ class ReviewFireTests(unittest.TestCase):
 
 class DeliveryTests(unittest.TestCase):
     missing = '## Estado actual\nPending 123\n## Histórico\n### Review from run 1234\n'
-    reviewed = missing + '### 2026-12-17 — chained from run 123\n'
+    reviewed = missing + '### 2026-12-17 — chained from run 123\n<!-- reviewed-run: 123/1 -->\n'
 
     def verify(self, logs):
         import review_delivery
         self.retries = []
-        return review_delivery.verify('123', iter(logs).__next__, lambda: self.retries.append(1),
+        return review_delivery.verify('123/1', iter(logs).__next__, lambda: self.retries.append(1),
                                       sleep=lambda _: None, polls=2)
 
     def test_late_review_does_not_trigger_another_session(self):
@@ -88,7 +88,7 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(self.retries, [1])
 
     def test_recovery_can_cover_two_same_day_runs(self):
-        recovered = self.missing + '<!-- reviewed-run: 123 -->\n'
+        recovered = self.missing + '<!-- reviewed-run: 123/1 -->\n'
         self.assertTrue(self.verify([self.missing, self.missing, recovered]))
         self.assertEqual(self.retries, [1])
 
@@ -96,6 +96,14 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.verify([None, None])
         self.assertEqual(self.retries, [])
+
+    def test_another_attempt_needs_its_own_receipt(self):
+        import review_delivery
+        log = self.reviewed + '<!-- reviewed-run: 123/1 -->\n'
+        self.assertTrue(review_delivery.published(log, '123/1'))
+        self.assertFalse(review_delivery.published(log, '123/2'))
+        self.assertIn('reviewed-run: ${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT}', fire_block('skip'))
+        self.assertIn('needs.agent-trader.outputs.review_attempt', WORKFLOW.read_text(encoding='utf-8'))
 
 
 if __name__ == "__main__":

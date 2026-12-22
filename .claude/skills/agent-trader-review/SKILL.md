@@ -36,8 +36,8 @@ recommendation. The output is a concise private report — never a GitHub issue.
   human in the loop. The workflow's last step fires it through the routine's API trigger
   (`Fire the review routine`, secret `REVIEW_ROUTINE_TOKEN`), passing the run id in a
   `routine-fire-payload` block. Its schedule (Tue + Fri 03:00 UTC; GitHub delays the 13:07 UTC
-  cron and runs start 20:30-23:00 UTC) is only the fallback: when the previous day's run
-  already has its review in the log, the scheduled firing ends without an email. Its prompt says
+  cron and runs start 20:30-23:00 UTC) is the fallback. Check both the published review and
+  the private report as described below. Its prompt says
   `MODO AUTÓNOMO`. There is nobody to ask mid-review: act within *Authority*, and put every
   question in the email (Step 7). The operator answers by opening the routine's session and
   replying there, which resumes the review with its context.
@@ -50,11 +50,28 @@ recommendation. The output is a concise private report — never a GitHub issue.
 Both modes keep their memory in `docs/agent-trader-review/REVIEW-LOG.md` (the cloud routine
 cannot see local project memory). Read its **Estado actual** before Step 0; update it at the end.
 
-For chained, recovery and backup reviews, check the exact GitHub run ID in **Histórico**
-on current main before starting and again before publishing. Multiple runs may share
-a date. If already covered by a completed entry, skip duplicate changes and mail.
-Include a separate `<!-- reviewed-run: 123 -->` marker with each actual run ID in
-the completed history entry, including when one review covers multiple runs.
+**Review ownership and private report checks.** For chained, recovery and backup reviews,
+identify each research attempt by its GitHub run ID and attempt number from the workflow
+payload or Actions. Use the job logs for that attempt. Multiple attempts can share a run ID.
+In **Histórico** include a separate `<!-- reviewed-run: 123/2 -->` marker for every
+completed attempt (replace 123 and 2 with actual values). Check the latest main for
+that exact marker before starting and again immediately before publication.
+
+Only the session that first publishes the marker owns the review. Publish the review
+commit by normal fast-forward push from the inspected main SHA. If main moves, fetch
+and recheck. If another session already published this attempt, discard duplicate
+edits and stop before sending mail, opening a fallback PR or triggering follow-up work.
+Otherwise reconcile the changes and retry from the new main. Recovery sessions must
+never dispatch research. Defer external follow-ups until ownership is confirmed.
+
+Publication and private reporting have separate receipts. In autonomous mode include
+the exact `[run 123/2]` key for each attempt in the private mail subject. Before sending,
+check Gmail Sent for those keys and the correct recipient. If a scheduled backup finds
+a published review older than one hour with no corresponding sent message, send only
+the missing report using the published entry, with a link to the original review session
+when available. Do not repeat review actions. If Sent cannot be checked, report that
+failure in the session and avoid a duplicate. Never publish mailbox details in git.
+
 The delivery job checks main while the workflow is still running. Inspect the finished
 `agent-trader` job directly, without waiting for the delivery job or rerunning research.
 
@@ -357,7 +374,8 @@ Done now, every review:
 - Append a correction to `lessons.md` if a resolved bet exposed a process error the agent missed.
 - Commit those to `main` after `python -m unittest discover -s scripts/agent-trader/tests`
   passes; push; confirm `git rev-parse origin/main` equals your commit. If the push is
-  refused, open a PR with the same commit and merge it after CI.
+  refused due to a concurrent update, follow the ownership checks above. Only a
+  branch-protection refusal warrants a PR after rechecking ownership.
 
 Done now when found:
 - Before writing a fix, ask whether it changes what the agent sees or what qualifies as a

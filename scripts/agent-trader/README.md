@@ -99,7 +99,9 @@ Keep the evidence veto when alternatives fail. The final snapshot reports shortf
 separately from accounting completeness.
 
 On main, the review delivery job checks the published review history for this
-GitHub run ID every minute. After 15 minutes without a matching review it requests
+GitHub run ID and research attempt every minute. It looks for a marker such as
+`<!-- reviewed-run: 123/2 -->` in the history. This verifies publication only.
+The backup routine checks private delivery separately. After 15 minutes without a matching review the job requests
 one recovery from the review routine and checks for another 15 minutes. A missing
 review fails that job. An unreadable history at the retry point fails without
 starting a second session. Validation, rehearsal and skipped catch-ups are excluded.

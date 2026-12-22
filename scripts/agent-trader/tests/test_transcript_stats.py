@@ -271,6 +271,9 @@ class DepthTests(unittest.TestCase):
         self.assertNotEqual(verify(events[:2] + [_result('SEARCH_OK, access denied ' + url)]), 0)
         self.assertNotEqual(verify(events[2:]), 0)
         self.assertNotEqual(verify(events[:-1] + [_result('SEARCH_OK https://wrong.example')]), 0)
+        events[0]['message']['content'][0]['name'] = 'WebSearch'
+        events[1]['message']['content'][0]['content'] = 'Links: ' + json.dumps([{'url': url}])
+        self.assertEqual(verify(events), 0)
         events[3]['message']['content'][0]['is_error'] = True
         self.assertNotEqual(verify(events), 0)
 

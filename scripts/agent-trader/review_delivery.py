@@ -9,8 +9,7 @@ import urllib.request
 
 def published(log, run_id):
     history = log.partition('## Histórico')[2]
-    return bool(re.search(rf'(?m)^### [^\n]*\bchained from run {run_id}\b|'
-                          rf'<!--\s*reviewed-run:\s*{run_id}\s*-->', history))
+    return bool(re.search(rf'<!--\s*reviewed-run:\s*{re.escape(run_id)}\s*-->', history))
 
 
 def verify(run_id, read_log, retry, sleep=time.sleep, polls=16):
@@ -49,11 +48,12 @@ def recover():
     if not token:
         raise RuntimeError('Missing review routine token')
     run_id = os.environ['GITHUB_RUN_ID']
-    text = (f'Agent-Trader review recovery: run_id={run_id} event={os.environ["GITHUB_EVENT_NAME"]} '
-            f'sha={os.environ["GITHUB_SHA"]}. Review this exact run, even if another run on the '
-            'same day was reviewed. Fetch main first and recheck before publishing. If already '
-            'reviewed, exit without changes or email. Never dispatch research. Include '
-            f'<!-- reviewed-run: {run_id} --> in the completed Histórico entry.')
+    attempt = os.environ['REVIEW_ATTEMPT']
+    text = (f'Agent-Trader review recovery: run_id={run_id} attempt={attempt} '
+            f'event={os.environ["GITHUB_EVENT_NAME"]} sha={os.environ["GITHUB_SHA"]}. '
+            'Review only this attempt. Follow the review ownership and private report checks. '
+            'Never dispatch research. Include '
+            f'<!-- reviewed-run: {run_id}/{attempt} --> in the completed Histórico entry.')
     req = urllib.request.Request(
         f'https://api.anthropic.com/v1/claude_code/routines/{os.environ["REVIEW_ROUTINE_ID"]}/fire',
         data=json.dumps({'text': text}).encode(),
@@ -68,7 +68,7 @@ def recover():
 
 
 if __name__ == '__main__':
-    run = os.environ['GITHUB_RUN_ID']
+    run = os.environ['GITHUB_RUN_ID'] + '/' + os.environ['REVIEW_ATTEMPT']
     if not verify(run, read_main, recover):
         sys.exit(f'::error::No review published for run {run} after recovery. Check the routine sessions.')
     print(f'Confirmed review for run {run} on main.')

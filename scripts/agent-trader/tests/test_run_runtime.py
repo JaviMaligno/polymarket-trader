@@ -217,7 +217,7 @@ class SearchModeTests(unittest.TestCase):
         self.assertLess(self.wf.index("source search-flags.sh"),
                         self.wf.index("agent-trader-prompt.md | claude"))
 
-    def _flags(self, mode):
+    def _flags(self, mode, python="python"):
         import subprocess
         script = ('source search-flags.sh || exit 3; printf "%s\\n" "${SEARCH_FLAGS[@]}"; '
                   'echo "TOOLS=$SEARCH_TOOLS"')
@@ -227,7 +227,7 @@ class SearchModeTests(unittest.TestCase):
             if not Path(bash).is_file():
                 self.skipTest("Git Bash not found")
         out = subprocess.run([bash, "-c", script], cwd=HERE, capture_output=True,
-                             text=True, env=dict(os.environ, AGENT_WEB_SEARCH=mode))
+                             text=True, env=dict(os.environ, AGENT_WEB_SEARCH=mode, PY=python))
         return out.returncode, out.stdout.splitlines()
 
     def test_flags_script_mcp(self):
@@ -237,6 +237,12 @@ class SearchModeTests(unittest.TestCase):
         self.assertTrue(cfg["mcpServers"]["search"]["args"][0].endswith("search_mcp.py"))
         self.assertEqual(lines[lines.index("--disallowedTools") + 1], "WebSearch")
         self.assertEqual(lines[-1], "TOOLS=mcp__search__web_search mcp__search__news_search")
+
+    def test_mcp_uses_selected_interpreter(self):
+        code, lines = self._flags('mcp', sys.executable)
+        self.assertEqual(code, 0)
+        cfg = json.loads(lines[lines.index('--mcp-config') + 1])
+        self.assertEqual(cfg['mcpServers']['search']['command'], sys.executable)
 
     def test_flags_script_builtin_and_unknown(self):
         self.assertEqual(self._flags("builtin"), (0, ["", "TOOLS=WebSearch"]))

@@ -140,7 +140,7 @@ def record_coverage(packet, state_path):
     coverage = state.setdefault('research_coverage', {})
     for (market_id, sources, criterion), item in zip(candidates, packet['candidates']):
         old = coverage.get(market_id, {})
-        story = item.get('story', old.get('story'))
+        story = item.get('story') if item.get('story') is not None else old.get('story')
         if story is not None:
             if not isinstance(story, str) or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', story):
                 raise ValueError('story must be a lowercase hyphenated slug')
@@ -162,6 +162,14 @@ def latest_declines(rows):
     return list(latest.values())
 
 
+def recorded_markets(state):
+    """The entry gate prepares a receipt before append and marks success only afterwards."""
+    completed = {a.get('market_id') for a in state.get('proposal_attempts') or []
+                 if a.get('status') == 'recorded'}
+    return {r['bet']['market_id'] for r in state.get('receipts', [])
+            if r['bet']['market_id'] in completed}
+
+
 def decision_gaps(state, declines):
     """Use identical receipt checks during research and in the final snapshot."""
     candidates = set(state.get('research_coverage') or {})
@@ -170,6 +178,7 @@ def decision_gaps(state, declines):
     attempts = state.get('proposal_attempts')
     reviews = state.get('reviews', [])
     receipts = state.get('receipts', [])
+    decided.update(recorded_markets(state))
     known = set(decided)
     for attempt in attempts or []:
         if attempt.get('market_id'):
@@ -181,7 +190,6 @@ def decision_gaps(state, declines):
     for receipt in receipts:
         market_id = receipt.get('bet', {}).get('market_id')
         if market_id:
-            decided.add(market_id)
             known.add(market_id)
     # Submission/review failure is funnel activity, not a completed numerical
     # decline. Also check the reverse direction: logged candidates need coverage.
@@ -198,7 +206,7 @@ def research_progress(state, declines, stats):
     """Story grouping is self-reported. Corroborate each with a successful fetch and a decision."""
     coverage = state.get('research_coverage') or {}
     held = {b['market_id'] for b in state.get('exposure', [])}
-    placed = {r['bet']['market_id'] for r in state.get('receipts', [])}
+    placed = recorded_markets(state)
     latest = {d['market_id']: d for d in latest_declines(declines) if d['run_id'] == state['run_id']}
     decided = (placed | latest.keys()) - held
     vetoes = sorted(mid for mid in decided - placed if latest[mid].get('reason_code') == 'insufficient_evidence')
@@ -237,7 +245,7 @@ def snapshot(state, raw_transcript, declines, agent_ok=True, event='schedule', e
             'unlogged_candidate_ids': unlogged if present else None,
             'uncovered_candidate_ids': uncovered if present else None,
             'proposal_attempts': len(attempts) if attempts is not None else None,
-            'independent_reviews': len(state.get('reviews', [])), 'bets_placed': len(state.get('receipts', [])),
+            'independent_reviews': len(state.get('reviews', [])), 'bets_placed': len(recorded_markets(state)),
             'audit_complete': present and not unlogged and not uncovered and agent_ok and entry_audit_ok
                               and stats.completed and not stats.last_is_error}
 

@@ -242,6 +242,29 @@ class DecisionAuditTests(unittest.TestCase):
         self.assertEqual(row['insufficient_evidence_ids'], ['1'])
         self.assertEqual(row['unlogged_candidate_ids'], ['7'])
 
+    def test_null_cannot_clear_a_story(self):
+        def update(story):
+            return audit.record_coverage({'candidates': [dict(packet(), story=story)]}, self.state_path)
+        update('event')
+        self.assertEqual(update(None)['123']['story'], 'event')
+        with self.assertRaises(ValueError):
+            update('replacement')
+
+    def test_prepared_receipt_needs_a_recorded_attempt_or_decline(self):
+        self.s['research_coverage'] = {'123': dict(packet(), story='election')}
+        self.s['receipts'] = [{'bet': {'market_id': '123'}}]
+        self.s['proposal_attempts'] = [{'market_id': '123', 'status': 'rejected'}]
+        row = audit.snapshot(self.s, FETCH + '\n' + TRANSCRIPT, [])
+        self.assertEqual(row['bets_placed'], 0)
+        self.assertEqual(row['stories_reported'], 0)
+        self.assertEqual(row['unlogged_candidate_ids'], ['123'])
+        self.assertTrue(audit.snapshot(self.s, TRANSCRIPT,
+            [dict(packet(), run_id=self.s['run_id'])])['audit_complete'])
+        self.s['proposal_attempts'][0]['status'] = 'recorded'
+        row = audit.snapshot(self.s, FETCH + '\n' + TRANSCRIPT, [])
+        self.assertEqual(row['bets_placed'], 1)
+        self.assertEqual(row['stories_reported'], 1)
+
     def test_research_resumes_after_enough_pages_for_coverage_or_missing_evidence(self):
         import transcript_stats as ts
         from contextlib import redirect_stdout

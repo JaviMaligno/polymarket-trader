@@ -105,7 +105,7 @@ def parse(raw: str) -> Stats:
     finals: list[str] = []
     fetch_ids: dict[str, str] = {}
     news_ids: set[str] = set()
-    search_ids: set[str] = set()
+    search_ids: dict[str, str] = {}
     for line in raw.splitlines():
         try:
             ev = json.loads(line)
@@ -132,7 +132,7 @@ def parse(raw: str) -> Stats:
                         news_ids.add(block.get("id"))
                     if name in SEARCH_TOOLS:
                         s.searches += 1
-                        search_ids.add(block.get("id"))
+                        search_ids[block.get("id")] = name
                         q = (block.get("input") or {}).get("query")
                         if q and q not in s.queries:
                             s.queries.append(q)
@@ -144,9 +144,12 @@ def parse(raw: str) -> Stats:
             for block in content if isinstance(content, list) else []:
                 if (isinstance(block, dict) and block.get("type") == "tool_result"
                         and block.get("tool_use_id") in search_ids and not block.get("is_error")):
-                    # MCP returns a JSON result list. Only publisher URLs count for the smoke test.
+                    # Builtin WebSearch wraps the links in prose. MCP supplies structured results.
+                    content_text = _result_text(block.get("content"))
+                    if search_ids[block.get("tool_use_id")] == "WebSearch":
+                        s.search_urls.update(re.findall(r'"url"\s*:\s*"(https?://[^"]+)"', content_text))
                     try:
-                        payload = json.loads(_result_text(block.get("content")))
+                        payload = json.loads(content_text)
                     except ValueError:
                         payload = None
                     if isinstance(payload, dict) and isinstance(payload.get("results"), list):

@@ -50,6 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       review_expected: ${{ steps.fire.outputs.review_expected }}
+      review_attempt: ${{ steps.fire.outputs.review_attempt }}
     timeout-minutes: 90  # research plus up to four independent reviews (10 min each)
     env:
       # One model for researcher and reviewer; it must exist on OpenRouter (under the id
@@ -124,7 +125,7 @@ jobs:
           echo "Reply with exactly: MODEL_OK" | claude --model "$AGENT_MODEL_ID" --print \
             | tee /tmp/smoke.log
           grep -q MODEL_OK /tmp/smoke.log
-          echo "Use news_search to find a recent space exploration story. Use WebFetch on a returned article URL to read its title. If blocked try up to two other returned articles. Only after reading one reply exactly SEARCH_OK followed by a space and its exact original URL. Otherwise reply SEARCH_FAILED." \
+          echo "Use news_search (or WebSearch in builtin mode) to find a recent space exploration story. Use WebFetch on a returned article URL to read its title. If blocked try up to two other returned articles. Only after reading one reply exactly SEARCH_OK followed by a space and its exact original URL. Otherwise reply SEARCH_FAILED." \
             | claude --model "$AGENT_MODEL_ID" --print "${SEARCH_FLAGS[@]}" \
                 --output-format stream-json --verbose --allowedTools "WebFetch $SEARCH_TOOLS" > /tmp/search.jsonl
           python scripts/agent-trader/transcript_stats.py verify-search /tmp/search.jsonl
@@ -504,12 +505,13 @@ jobs:
             exit 0
           fi
           echo "review_expected=1" >> "$GITHUB_OUTPUT"
+          echo "review_attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           if [ -z "$REVIEW_ROUTINE_TOKEN" ]; then
             echo "::warning::REVIEW_ROUTINE_TOKEN not set; the review routine falls back to its schedule"
             exit 0
           fi
           text="Agent-Trader run finished: run_id=${GITHUB_RUN_ID} event=${GITHUB_EVENT_NAME} sha=${GITHUB_SHA} job_status_before_this_step=${JOB_STATUS}"
-          text="$text. Check the latest main for this exact run ID before acting, including other runs on the same day. If already reviewed, exit without sending mail. Include <!-- reviewed-run: ${GITHUB_RUN_ID} --> in the Histórico entry for the completed review."
+          text="$text attempt=$GITHUB_RUN_ATTEMPT. Check main for this exact run and attempt. Follow the review ownership and private report checks. Include <!-- reviewed-run: ${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT} --> in the completed Histórico entry."
           body=$(python -c 'import json, sys; print(json.dumps({"text": sys.argv[1]}))' "$text")
           code=$(curl -sS -o /tmp/fire-response.json -w '%{http_code}' --max-time 30 -X POST \
             "https://api.anthropic.com/v1/claude_code/routines/${REVIEW_ROUTINE_ID}/fire" \
@@ -539,5 +541,6 @@ jobs:
       - name: Verify the review reached main and recover once if missing
         env:
           GH_TOKEN: ${{ github.token }}
+          REVIEW_ATTEMPT: ${{ needs.agent-trader.outputs.review_attempt }}
           REVIEW_ROUTINE_TOKEN: ${{ secrets.REVIEW_ROUTINE_TOKEN }}
         run: python scripts/agent-trader/review_delivery.py
