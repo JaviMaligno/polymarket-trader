@@ -77,6 +77,8 @@ class Stats:
     searches: int = 0
     fetches: int = 0
     ok_fetches: int = 0
+    opened_urls: set[str] = field(default_factory=set)
+    search_urls: set[str] = field(default_factory=set)
     news_decoded: int = 0
     news_attempted: int = 0
     num_turns: int | None = None
@@ -101,8 +103,9 @@ def parse(raw: str) -> Stats:
     s = Stats()
     assistant_text: list[str] = []   # current pass only
     finals: list[str] = []
-    fetch_ids: set[str] = set()
+    fetch_ids: dict[str, str] = {}
     news_ids: set[str] = set()
+    search_ids: dict[str, str] = {}
     for line in raw.splitlines():
         try:
             ev = json.loads(line)
@@ -129,15 +132,29 @@ def parse(raw: str) -> Stats:
                         news_ids.add(block.get("id"))
                     if name in SEARCH_TOOLS:
                         s.searches += 1
+                        search_ids[block.get("id")] = name
                         q = (block.get("input") or {}).get("query")
                         if q and q not in s.queries:
                             s.queries.append(q)
                     elif name in FETCH_TOOLS:
                         s.fetches += 1
-                        fetch_ids.add(block.get("id"))
+                        fetch_ids[block.get("id")] = (block.get("input") or {}).get("url")
         elif ev.get("type") == "user":
             content = (ev.get("message") or {}).get("content")
             for block in content if isinstance(content, list) else []:
+                if (isinstance(block, dict) and block.get("type") == "tool_result"
+                        and block.get("tool_use_id") in search_ids and not block.get("is_error")):
+                    # Builtin WebSearch wraps the links in prose. MCP supplies structured results.
+                    content_text = _result_text(block.get("content"))
+                    if search_ids[block.get("tool_use_id")] == "WebSearch":
+                        s.search_urls.update(re.findall(r'"url"\s*:\s*"(https?://[^"]+)"', content_text))
+                    try:
+                        payload = json.loads(content_text)
+                    except ValueError:
+                        payload = None
+                    if isinstance(payload, dict) and isinstance(payload.get("results"), list):
+                        s.search_urls.update(row["url"] for row in payload["results"]
+                                             if isinstance(row, dict) and isinstance(row.get("url"), str))
                 if (isinstance(block, dict) and block.get("type") == "tool_result"
                         and block.get("tool_use_id") in news_ids):
                     m = re.search(r'"resolved":\s*"(\d+)/(\d+)"',
@@ -151,6 +168,9 @@ def parse(raw: str) -> Stats:
                     if not block.get("is_error") and text.strip() \
                             and not FAILED_FETCH.search(text[:FAILED_FETCH_SPAN]):
                         s.ok_fetches += 1
+                        url = fetch_ids[block["tool_use_id"]]
+                        if isinstance(url, str) and url:
+                            s.opened_urls.add(url)
         elif ev.get("type") == "result":
             s.passes = max(s.passes, 1)
             first = not finals and not s.resume_errors
@@ -199,7 +219,8 @@ def below_floor(s: Stats, min_ok: int) -> bool:
 CONTINUATION = """\
 The harness counted your research so far in this run: {ok} pages opened with content \
 ({fetches} WebFetch calls) and {searches} searches. The floor for a run is {min_ok} pages \
-opened with content, so this run is not finished.
+opened with content. Check coverage as well.
+{guidance}
 
 Go back to the filtered candidate set from step 2 and research the candidates you have \
 not researched yet, one by one, to the depth step 3 asks for: read the resolution \
@@ -222,9 +243,30 @@ pages or headlines as opened sources.
 """
 
 
-def continuation_prompt(s: Stats, min_ok: int) -> str:
+def continuation_prompt(s: Stats, min_ok: int, guidance: str = "") -> str:
     return CONTINUATION.format(ok=s.ok_fetches, fetches=s.fetches, searches=s.searches,
-                               min_ok=min_ok)
+                               min_ok=min_ok, guidance=guidance)
+
+
+def coverage_guidance(s: Stats, state_path: str) -> str:
+    import decision_audit as audit
+    state = audit._read_run(state_path)
+    declines = audit.read_jsonl(audit.DECLINES)
+    progress = audit.research_progress(state, declines, s)
+    unlogged, uncovered, _ = audit.decision_gaps(state, declines)
+    notes = []
+    if unlogged or uncovered:
+        notes.append('Repair missing receipts or coverage reported by the coverage command.')
+    if not progress['story_target_met']:
+        notes.append(f"Only {progress['stories_reported']}/{audit.MIN_STORIES} distinct stories qualified. "
+                     "Each needs a story slug, criterion read, exact successful WebFetch URL and decision. "
+                     "Check existing coverage first, then add unrelated stories. Exclude held positions.")
+    if progress['evidence_retry']:
+        ids = ', '.join(mid for mid in progress['insufficient_evidence_ids'] if re.fullmatch('[0-9]+', mid))
+        notes.append(f"Revisit evidence gaps for markets {ids}. Try official records and web_search "
+                     "with exclude_domains for blocked publishers. Keep the veto unless new evidence "
+                     "resolves the gap. Never invent probabilities or resubmit an unchanged proposal.")
+    return '\n'.join(notes)
 
 
 def depth(argv: list[str], env=os.environ) -> int:
@@ -237,8 +279,12 @@ def depth(argv: list[str], env=os.environ) -> int:
     s = parse(raw)
     min_ok = min_ok_fetches_from(env)
     short = below_floor(s, min_ok)
+    guidance = ""
+    if env.get('AGENT_TRADER_RUN_STATE') and s.session_id and s.completed and not s.last_is_error and not s.is_error:
+        guidance = coverage_guidance(s, env['AGENT_TRADER_RUN_STATE'])
+        short = short or bool(guidance)
     if short:
-        prompt_out.write_text(continuation_prompt(s, min_ok), encoding="utf-8")
+        prompt_out.write_text(continuation_prompt(s, min_ok, guidance), encoding="utf-8")
     sid = s.session_id or ""
     # The session id goes into `eval`: keep only the characters a UUID can hold.
     sid = re.sub(r"[^A-Za-z0-9-]", "", sid)
@@ -291,6 +337,16 @@ def redact(raw: str, env) -> str:
 
 
 def main(argv: list[str], env=os.environ) -> int:
+    if len(argv) == 2 and argv[0] == "verify-search":
+        stats = parse(Path(argv[1]).read_text(encoding="utf-8"))
+        match = re.fullmatch(r"SEARCH_OK\s+(https?://\S+)", stats.final_text.strip())
+        if (stats.completed and not stats.last_is_error and match
+                and match[1] in stats.search_urls & stats.opened_urls):
+            print("SEARCH_OK: WebFetch returned content from a search result")
+            return 0
+        print(f"Search smoke failed ({len(stats.search_urls)} search URLs, "
+              f"{len(stats.opened_urls)} opened).", file=sys.stderr)
+        return 1
     if argv and argv[0] == "depth":
         return depth(argv[1:], env)
     if len(argv) != 3:

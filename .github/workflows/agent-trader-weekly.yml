@@ -42,9 +42,15 @@ concurrency:
 permissions:
   contents: write           # commit bets.jsonl + lessons.md
 
+env:
+  REVIEW_ROUTINE_ID: trig_01E9HBzYs7fWozCcTTgjYsgR
+
 jobs:
   agent-trader:
     runs-on: ubuntu-latest
+    outputs:
+      review_expected: ${{ steps.fire.outputs.review_expected }}
+      review_attempt: ${{ steps.fire.outputs.review_attempt }}
     timeout-minutes: 90  # research plus up to four independent reviews (10 min each)
     env:
       # One model for researcher and reviewer; it must exist on OpenRouter (under the id
@@ -55,7 +61,7 @@ jobs:
       # rejects with a 400 on Foundry, 2026-10-03), so it runs with AGENT_WEB_SEARCH=mcp.
       # A rehearsal may override it (`model` input) to compare models under the same harness;
       # a published run never can, since the model is stamped on every bet.
-      AGENT_MODEL: ${{ inputs.rehearsal && inputs.model || 'claude-sonnet-5-5' }}
+      AGENT_MODEL: ${{ inputs.rehearsal && inputs.model || 'claude-sonnet-5-6' }}
       # Search for researcher AND reviewer. builtin: Claude Code's WebSearch. mcp:
       # search_mcp.py (keyless DuckDuckGo/Bing + Google News RSS) with WebSearch disabled.
       # A rehearsal may override it (`web_search` input): 2026-10-05 changed model and search
@@ -119,10 +125,10 @@ jobs:
           echo "Reply with exactly: MODEL_OK" | claude --model "$AGENT_MODEL_ID" --print \
             | tee /tmp/smoke.log
           grep -q MODEL_OK /tmp/smoke.log
-          echo "Use your web search tool once to find today's Brent crude price. Reply SEARCH_OK, the number and one source URL; reply SEARCH_FAILED if the tool errors." \
+          echo "Use news_search (or WebSearch in builtin mode) to find a recent space exploration story. Use WebFetch on a returned article URL to read its title. If blocked try up to two other returned articles. Only after reading one reply exactly SEARCH_OK followed by a space and its exact original URL. Otherwise reply SEARCH_FAILED." \
             | claude --model "$AGENT_MODEL_ID" --print "${SEARCH_FLAGS[@]}" \
-                --allowedTools "$SEARCH_TOOLS" | tee /tmp/search.log
-          grep -q SEARCH_OK /tmp/search.log && grep -q "https\?://" /tmp/search.log
+                --output-format stream-json --verbose --allowedTools "WebFetch $SEARCH_TOOLS" > /tmp/search.jsonl
+          python scripts/agent-trader/transcript_stats.py verify-search /tmp/search.jsonl
           # The reviewer assigns the risk group the concentration veto enforces: prove the
           # live model returns one, and groups by shared driver rather than shared words.
           cd scripts/agent-trader
@@ -237,10 +243,14 @@ jobs:
           # Its failure is a warning, not a null run: the first pass already did a run's work.
           RESUMES=0
           while [ "$AGENT_OK" = "1" ] && [ "$RESUMES" -lt "${AGENT_MAX_RESUMES:-2}" ]; do
-            eval "$(python transcript_stats.py depth /tmp/agent-transcript.jsonl /tmp/agent-continue.md)"
+            DEPTH=$(python transcript_stats.py depth /tmp/agent-transcript.jsonl /tmp/agent-continue.md) || {
+              echo "::warning::Could not check research depth. Inspect the decision audit."
+              break
+            }
+            eval "$DEPTH"
             [ "${SHORT:-0}" = "1" ] && [ -n "${SESSION_ID:-}" ] || break
             RESUMES=$((RESUMES + 1))
-            echo "::notice::Depth floor not met (${OK_FETCHES} pages with content, minimum ${MIN_OK_FETCHES}): resuming the session, pass ${RESUMES}"
+            echo "::notice::Research depth, coverage or evidence gap (${OK_FETCHES} pages with content, minimum ${MIN_OK_FETCHES}): resuming the session, pass ${RESUMES}"
             cat /tmp/agent-continue.md | claude \
               --resume "$SESSION_ID" \
               --model "$AGENT_MODEL_ID" \
@@ -484,21 +494,24 @@ jobs:
       # schedule (Tue + Fri 03:00 UTC) is the fallback if this fire is lost. A missing
       # secret or a failed fire only warns: the betting run itself is already done.
       - name: Fire the review routine
+        id: fire
         if: always() && inputs.rehearsal != true && inputs.validation_only != true
         env:
           REVIEW_ROUTINE_TOKEN: ${{ secrets.REVIEW_ROUTINE_TOKEN }}
-          REVIEW_ROUTINE_ID: trig_01E9HBzYs7fWozCcTTgjYsgR
           JOB_STATUS: ${{ job.status }}
         run: |
           if [ -f /tmp/agent-skip ]; then
             echo "catch-up skipped (last research run is recent): nothing to review"
             exit 0
           fi
+          echo "review_expected=1" >> "$GITHUB_OUTPUT"
+          echo "review_attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           if [ -z "$REVIEW_ROUTINE_TOKEN" ]; then
             echo "::warning::REVIEW_ROUTINE_TOKEN not set; the review routine falls back to its schedule"
             exit 0
           fi
           text="Agent-Trader run finished: run_id=${GITHUB_RUN_ID} event=${GITHUB_EVENT_NAME} sha=${GITHUB_SHA} job_status_before_this_step=${JOB_STATUS}"
+          text="$text attempt=$GITHUB_RUN_ATTEMPT. Check main for this exact run and attempt. Follow the review ownership and private report checks. Include <!-- reviewed-run: ${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT} --> in the completed Histórico entry."
           body=$(python -c 'import json, sys; print(json.dumps({"text": sys.argv[1]}))' "$text")
           code=$(curl -sS -o /tmp/fire-response.json -w '%{http_code}' --max-time 30 -X POST \
             "https://api.anthropic.com/v1/claude_code/routines/${REVIEW_ROUTINE_ID}/fire" \
@@ -512,5 +525,22 @@ jobs:
             echo "review routine fired (HTTP $code): $url"
           else
             echo "::warning::review routine fire failed (HTTP $code); it falls back to its schedule"
-            head -c 300 /tmp/fire-response.json 2>/dev/null || true
           fi
+
+  review-delivery:
+    needs: agent-trader
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && needs.agent-trader.outputs.review_expected == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify the review reached main and recover once if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_ATTEMPT: ${{ needs.agent-trader.outputs.review_attempt }}
+          REVIEW_ROUTINE_TOKEN: ${{ secrets.REVIEW_ROUTINE_TOKEN }}
+        run: python scripts/agent-trader/review_delivery.py

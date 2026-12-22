@@ -253,6 +253,30 @@ RUN25_FETCHES = [
 
 
 class DepthTests(unittest.TestCase):
+    def test_search_smoke_needs_a_returned_and_opened_source(self):
+        url = 'https://example.org/article'
+        events = [_assistant(dict(_tool('mcp__search__news_search', query='news'), id='a')),
+                  {'type': 'user', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': 'a',
+                    'content': [_text(json.dumps({'results': [{'url': url}]}))]}]}},
+                  _assistant(dict(_tool('WebFetch', url=url), id='b')),
+                  {'type': 'user', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': 'b',
+                                                            'content': 'news article contents'}]}},
+                  _result('SEARCH_OK ' + url)]
+        def verify(items):
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / 'log'
+                path.write_text(_lines(items))
+                return ts.main(['verify-search', str(path)])
+        self.assertEqual(verify(events), 0)
+        self.assertNotEqual(verify(events[:2] + [_result('SEARCH_OK, access denied ' + url)]), 0)
+        self.assertNotEqual(verify(events[2:]), 0)
+        self.assertNotEqual(verify(events[:-1] + [_result('SEARCH_OK https://wrong.example')]), 0)
+        events[0]['message']['content'][0]['name'] = 'WebSearch'
+        events[1]['message']['content'][0]['content'] = 'Links: ' + json.dumps([{'url': url}])
+        self.assertEqual(verify(events), 0)
+        events[3]['message']['content'][0]['is_error'] = True
+        self.assertNotEqual(verify(events), 0)
+
     def test_only_pages_with_content_count(self):
         s = ts.parse(_lines(RUN25_FETCHES))
         self.assertEqual((s.fetches, s.ok_fetches), (4, 1))

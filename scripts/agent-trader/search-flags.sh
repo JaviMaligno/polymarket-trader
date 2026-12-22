@@ -11,8 +11,11 @@ case "${AGENT_WEB_SEARCH:-builtin}" in
     SEARCH_TOOLS="WebSearch"
     ;;
   mcp)
+    _search_config=$("${PY:-python}" -c 'import json, sys
+print(json.dumps({"mcpServers": {"search": {"command": sys.argv[1], "args": [sys.argv[2]]}}}))' \
+      "${PY:-python}" "$_search_mcp") || return 1
     SEARCH_FLAGS=(--strict-mcp-config
-      --mcp-config "{\"mcpServers\":{\"search\":{\"command\":\"python\",\"args\":[\"$_search_mcp\"]}}}"
+      --mcp-config "$_search_config"
       --disallowedTools WebSearch)
     SEARCH_TOOLS="mcp__search__web_search mcp__search__news_search"
     ;;

@@ -55,6 +55,20 @@ class ParserTests(unittest.TestCase):
 
 
 class FallbackTests(unittest.TestCase):
+    def test_blocked_publisher_and_subdomains_do_not_use_up_result_limit(self):
+        self.assertIn('exclude_domains', search_mcp.TOOLS['web_search'][1]['inputSchema']['properties'])
+        def fetch(url):
+            self.assertIn('-site%3Awikipedia.org', url)
+            return fixture('ddg.html') if 'duckduckgo' in url else fixture('bing.xml')
+        out = search_mcp.web_search('iran', 1, fetch, exclude_domains=['Wikipedia.org'])
+        self.assertEqual(len(out['results']), 1)
+        self.assertNotIn('wikipedia.org', out['results'][0]['url'])
+
+    def test_bad_exclusion_is_a_tool_error(self):
+        out = search_mcp.handle({'id': 42, 'method': 'tools/call', 'params': {
+            'name': 'web_search', 'arguments': {'query': 'example', 'exclude_domains': ['bad site']}}})
+        self.assertTrue(out['result']['isError'])
+
     def test_web_search_falls_back_when_the_first_backend_fails(self):
         def fetch(url):
             if "duckduckgo" in url:

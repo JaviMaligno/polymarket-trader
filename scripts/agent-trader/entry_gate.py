@@ -23,7 +23,7 @@ CHECKS = ('sources', 'conditions', 'probability', 'counterargument',
 REVIEW_TIMEOUT_S = 600
 # How late a new market's first hourly point may be and still count as its opening.
 NEW_MARKET_HISTORY_SLACK_S = 24 * 3600
-DEFAULT_MODEL = 'claude-sonnet-5-5'  # keep equal to AGENT_MODEL in the workflow
+DEFAULT_MODEL = 'claude-sonnet-5-6'  # keep equal to AGENT_MODEL in the workflow
 
 
 def provider_model(name):

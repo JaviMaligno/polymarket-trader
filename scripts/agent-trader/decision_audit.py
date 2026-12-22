@@ -8,6 +8,7 @@ import argparse
 from datetime import date
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import uuid
@@ -19,6 +20,7 @@ import transcript_stats
 HERE = Path(__file__).resolve().parent
 DECLINES = HERE / 'declines.jsonl'
 RUNS = HERE / 'research_runs.jsonl'
+MIN_STORIES = 6
 REASONS = {'below_threshold', 'insufficient_evidence', 'uncertainty', 'policy', 'concentration',
            'record_rejected'}
 
@@ -136,9 +138,16 @@ def record_coverage(packet, state_path):
         raise ValueError('coverage requires a candidates list')
     candidates = [_coverage_fields(candidate) for candidate in packet['candidates']]
     coverage = state.setdefault('research_coverage', {})
-    for market_id, sources, criterion in candidates:
+    for (market_id, sources, criterion), item in zip(candidates, packet['candidates']):
         old = coverage.get(market_id, {})
+        story = item.get('story') if item.get('story') is not None else old.get('story')
+        if story is not None:
+            if not isinstance(story, str) or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', story):
+                raise ValueError('story must be a lowercase hyphenated slug')
+            if old.get('story') and old['story'] != story:
+                raise ValueError('reuse the story already assigned to this market')
         coverage[market_id] = {'source_urls': list(dict.fromkeys(old.get('source_urls', []) + sources)),
+                               'story': story,
                                'criterion_read': old.get('criterion_read', False) or criterion,
                                'self_reported': True}
     entry_gate.save_run(state_path, state)
@@ -153,6 +162,14 @@ def latest_declines(rows):
     return list(latest.values())
 
 
+def recorded_markets(state):
+    """The entry gate prepares a receipt before append and marks success only afterwards."""
+    completed = {a.get('market_id') for a in state.get('proposal_attempts') or []
+                 if a.get('status') == 'recorded'}
+    return {r['bet']['market_id'] for r in state.get('receipts', [])
+            if r['bet']['market_id'] in completed}
+
+
 def decision_gaps(state, declines):
     """Use identical receipt checks during research and in the final snapshot."""
     candidates = set(state.get('research_coverage') or {})
@@ -161,6 +178,7 @@ def decision_gaps(state, declines):
     attempts = state.get('proposal_attempts')
     reviews = state.get('reviews', [])
     receipts = state.get('receipts', [])
+    decided.update(recorded_markets(state))
     known = set(decided)
     for attempt in attempts or []:
         if attempt.get('market_id'):
@@ -172,7 +190,6 @@ def decision_gaps(state, declines):
     for receipt in receipts:
         market_id = receipt.get('bet', {}).get('market_id')
         if market_id:
-            decided.add(market_id)
             known.add(market_id)
     # Submission/review failure is funnel activity, not a completed numerical
     # decline. Also check the reverse direction: logged candidates need coverage.
@@ -183,6 +200,22 @@ def decision_gaps(state, declines):
     held = {bet.get('market_id') for bet in state.get('exposure', [])}
     known.update(candidates - held)
     return sorted(known - decided), sorted(known - candidates), len(candidates & decided)
+
+
+def research_progress(state, declines, stats):
+    """Story grouping is self-reported. Corroborate each with a successful fetch and a decision."""
+    coverage = state.get('research_coverage') or {}
+    held = {b['market_id'] for b in state.get('exposure', [])}
+    placed = recorded_markets(state)
+    latest = {d['market_id']: d for d in latest_declines(declines) if d['run_id'] == state['run_id']}
+    decided = (placed | latest.keys()) - held
+    vetoes = sorted(mid for mid in decided - placed if latest[mid].get('reason_code') == 'insufficient_evidence')
+    stories = {item['story'] for mid, item in coverage.items()
+               if mid in decided and item.get('story') and item['criterion_read']
+               and stats.opened_urls.intersection(item['source_urls'])}
+    return {'stories_reported': len(stories), 'insufficient_evidence_ids': vetoes,
+            'evidence_retry': bool(vetoes) and 2 * len(vetoes) >= len(decided) and stats.passes == 1,
+            'story_target_met': len(stories) >= MIN_STORIES}
 
 
 def snapshot(state, raw_transcript, declines, agent_ok=True, event='schedule', entry_audit_ok=True):
@@ -196,6 +229,8 @@ def snapshot(state, raw_transcript, declines, agent_ok=True, event='schedule', e
     attempts = state.get('proposal_attempts')
     unlogged, uncovered, decided = decision_gaps(state, declines)
     return {'run_id': state['run_id'], **_provenance(state),
+            **research_progress(state, declines, stats),
+            'model': os.environ.get('AGENT_MODEL'),
             'date': entry_gate.timestamp(state['started_at']).date().isoformat(),
             'started_at': state['started_at'], 'snapshot_at': entry_gate.now().isoformat(), 'event': event,
             'searches': stats.searches, 'fetches': stats.fetches, 'ok_fetches': stats.ok_fetches,
@@ -210,7 +245,7 @@ def snapshot(state, raw_transcript, declines, agent_ok=True, event='schedule', e
             'unlogged_candidate_ids': unlogged if present else None,
             'uncovered_candidate_ids': uncovered if present else None,
             'proposal_attempts': len(attempts) if attempts is not None else None,
-            'independent_reviews': len(state.get('reviews', [])), 'bets_placed': len(state.get('receipts', [])),
+            'independent_reviews': len(state.get('reviews', [])), 'bets_placed': len(recorded_markets(state)),
             'audit_complete': present and not unlogged and not uncovered and agent_ok and entry_audit_ok
                               and stats.completed and not stats.last_is_error}
 
@@ -307,6 +342,9 @@ def main(argv=None, env=None):
     else:
         upsert_run(row, args.runs)
     print(json.dumps(row, ensure_ascii=False, allow_nan=False))
+    if not row['story_target_met'] or row['ok_fetches'] < transcript_stats.min_ok_fetches_from(env):
+        print(f"::warning::Research shortfall: {row['stories_reported']}/{MIN_STORIES} stories, "
+              f"{row['ok_fetches']} successful fetches. See the decision audit.", file=sys.stderr)
     if not row['audit_complete']:
         print('::warning::Decision audit incomplete: check coverage, unlogged candidates, and completion/status.',
               file=sys.stderr)

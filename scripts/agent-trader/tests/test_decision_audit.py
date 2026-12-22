@@ -25,6 +25,10 @@ def packet():
 
 MARKET = {'id': '123', 'bestBid': .51, 'bestAsk': .52, 'feesEnabled': False}
 TRANSCRIPT = json.dumps({'type': 'result', 'duration_ms': 2000, 'is_error': False})
+FETCH = '\n'.join(json.dumps({'type': role, 'message': {'content': [block]}}) for role, block in [
+    ('assistant', {'type': 'tool_use', 'id': 'fetch', 'name': 'WebFetch',
+                   'input': {'url': 'https://example.org/source'}}),
+    ('user', {'type': 'tool_result', 'tool_use_id': 'fetch', 'content': 'primary source text'})])
 
 
 class DecisionAuditTests(unittest.TestCase):
@@ -217,6 +221,80 @@ class DecisionAuditTests(unittest.TestCase):
         rows = audit.read_jsonl(log)
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]['searches'], 9)
+
+    def test_stories_require_read_sources_decisions_and_exclude_open_markets(self):
+        self.s['exposure'] = [{'market_id': '6'}]
+        self.state_path.write_text(json.dumps(self.s))
+        candidates = [dict(packet(), market_id=str(i), story='event-' + str(i)) for i in range(8)]
+        candidates[1]['story'] = 'event-0'
+        candidates[2]['source_urls'] = []
+        candidates[3]['criterion_read'] = False
+        audit.record_coverage({'candidates': candidates}, self.state_path)
+        coverage = audit.record_coverage({'candidates': [dict(packet(), market_id='0')]}, self.state_path)
+        self.assertEqual(coverage['0'].get('story'), 'event-0')
+        rows = [dict(c, run_id=self.s['run_id']) for c in candidates[:6]]
+        rows += [dict(rows[0], reason_code='insufficient_evidence'), rows[0]]
+        rows += [dict(rows[1], reason_code='insufficient_evidence')]
+        saved = json.loads(self.state_path.read_text())
+        self.assertEqual(audit.snapshot(saved, TRANSCRIPT, rows)['stories_reported'], 0)
+        row = audit.snapshot(saved, FETCH + '\n' + TRANSCRIPT, rows)
+        self.assertEqual(row['stories_reported'], 3)
+        self.assertEqual(row['insufficient_evidence_ids'], ['1'])
+        self.assertEqual(row['unlogged_candidate_ids'], ['7'])
+
+    def test_null_cannot_clear_a_story(self):
+        def update(story):
+            return audit.record_coverage({'candidates': [dict(packet(), story=story)]}, self.state_path)
+        update('event')
+        self.assertEqual(update(None)['123']['story'], 'event')
+        with self.assertRaises(ValueError):
+            update('replacement')
+
+    def test_prepared_receipt_needs_a_recorded_attempt_or_decline(self):
+        self.s['research_coverage'] = {'123': dict(packet(), story='election')}
+        self.s['receipts'] = [{'bet': {'market_id': '123'}}]
+        self.s['proposal_attempts'] = [{'market_id': '123', 'status': 'rejected'}]
+        row = audit.snapshot(self.s, FETCH + '\n' + TRANSCRIPT, [])
+        self.assertEqual(row['bets_placed'], 0)
+        self.assertEqual(row['stories_reported'], 0)
+        self.assertEqual(row['unlogged_candidate_ids'], ['123'])
+        self.assertTrue(audit.snapshot(self.s, TRANSCRIPT,
+            [dict(packet(), run_id=self.s['run_id'])])['audit_complete'])
+        self.s['proposal_attempts'][0]['status'] = 'recorded'
+        row = audit.snapshot(self.s, FETCH + '\n' + TRANSCRIPT, [])
+        self.assertEqual(row['bets_placed'], 1)
+        self.assertEqual(row['stories_reported'], 1)
+
+    def test_research_resumes_after_enough_pages_for_coverage_or_missing_evidence(self):
+        import transcript_stats as ts
+        from contextlib import redirect_stdout
+        from io import StringIO
+        t, p = self.path / 'transcript', self.path / 'prompt'
+        env = {'AGENT_TRADER_RUN_STATE': str(self.state_path), 'AGENT_MIN_OK_FETCHES': '1'}
+        init = json.dumps({'type': 'system', 'subtype': 'init', 'session_id': 'abc'})
+        def depth(passes=1, result=TRANSCRIPT):
+            t.write_text((init + '\n' + FETCH + '\n' + result + '\n') * passes)
+            with patch.object(audit, 'DECLINES', self.log), redirect_stdout(StringIO()) as out:
+                ts.depth([str(t), str(p)], env)
+            return 'SHORT=1' in out.getvalue()
+        def save(n, vetoes):
+            candidates = [dict(packet(), market_id=str(i), story='event-' + str(i)) for i in range(n)]
+            audit.record_coverage({'candidates': candidates}, self.state_path)
+            self.log.write_text('\n'.join(json.dumps(dict(c, run_id=self.s['run_id'],
+                reason_code='insufficient_evidence' if i < vetoes else 'below_threshold'))
+                for i, c in enumerate(candidates)))
+        save(4, 3)
+        self.assertTrue(depth())
+        self.assertIn('4/6', p.read_text(encoding='utf-8'))
+        self.assertIn('exclude_domains', p.read_text(encoding='utf-8'))
+        self.assertFalse(depth(result=json.dumps({'type':'result', 'is_error':True})))
+        save(6, 3)
+        self.assertTrue(depth())
+        self.assertFalse(depth(passes=2))
+        save(6, 2)
+        self.assertFalse(depth())
+        self.log.write_text('')
+        self.assertTrue(depth())
 
     def test_rehearsal_cli_does_not_write_history(self):
         transcript = self.path / 'transcript.jsonl'

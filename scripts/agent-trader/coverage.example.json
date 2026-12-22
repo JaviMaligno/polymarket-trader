@@ -2,6 +2,7 @@
   "candidates": [
     {
       "market_id": "REPLACE_WITH_REAL_MARKET_ID",
+      "story": "replace-with-shared-story-slug",
       "criterion_read": false,
       "source_urls": []
     }
