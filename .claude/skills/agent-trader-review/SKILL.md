@@ -50,6 +50,14 @@ recommendation. The output is a concise private report — never a GitHub issue.
 Both modes keep their memory in `docs/agent-trader-review/REVIEW-LOG.md` (the cloud routine
 cannot see local project memory). Read its **Estado actual** before Step 0; update it at the end.
 
+For chained, recovery and backup reviews, check the exact GitHub run ID in **Histórico**
+on current main before starting and again before publishing. Multiple runs may share
+a date. If already covered by a completed entry, skip duplicate changes and mail.
+Include a separate `<!-- reviewed-run: 123 -->` marker with each actual run ID in
+the completed history entry, including when one review covers multiple runs.
+The delivery job checks main while the workflow is still running. Inspect the finished
+`agent-trader` job directly, without waiting for the delivery job or rerunning research.
+
 ## Authority
 
 The operator granted this (2026-11-18). It applies in both modes.
@@ -319,7 +327,10 @@ These checks are automated; confirm they fired rather than redoing them by hand.
   truncated window is wrong; re-fetch coarser (`history <id> <entry_date> 1440`).
 - **Depth floor.** The run log's `research:` line carries `ok_fetches` (pages that came back
   with content), `passes` and `news_urls`. Below 12 pages the workflow resumes the same
-  session (`::notice::Depth floor not met …`, up to 2 resumed passes); the extra research is
+  session (up to 2 resumed passes). It also resumes for fewer than six qualifying stories,
+  missing decisions or coverage, or at least half of first-pass decisions lacking evidence.
+  Check `stories_reported`, `insufficient_evidence_ids` and the actual alternative sources.
+  The extra research is
   appended under `### Continued research` in the run's own section. Report successful fetches per
   pass: if the resumed passes still add little, the next lever is per-candidate orchestration
   (the harness picks the candidates, one Claude call each). A `Resumed research pass ended

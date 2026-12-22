@@ -60,16 +60,18 @@ if [ "$AGENT" = "1" ]; then
   echo "=== 2. LLM research loop ==="
   command -v claude >/dev/null || {
     echo "The 'claude' CLI is not on PATH. Install: npm install -g @anthropic-ai/claude-code"; exit 1; }
-  # CI authenticates to Claude via Microsoft Foundry (the first-party Anthropic key was
-  # revoked 2026-07-20). Locally, your normal `claude` login works — don't set the
-  # FOUNDRY vars unless you want to mirror CI exactly.
-  echo "Provider: ${CLAUDE_CODE_USE_FOUNDRY:+Foundry}${CLAUDE_CODE_USE_FOUNDRY:-local claude login}"
+  # Match scheduled model stamps and provider translation even for a local replay.
+  AGENT_MODEL=${AGENT_MODEL:-$("$PY" -c 'import entry_gate; print(entry_gate.DEFAULT_MODEL)')} || exit 1
+  export AGENT_MODEL AGENT_REVIEW_MODEL="${AGENT_REVIEW_MODEL:-$AGENT_MODEL}"
+  MODEL_ID=$("$PY" -c 'import os, entry_gate; print(entry_gate.provider_model(os.environ["AGENT_MODEL"]))') || exit 1
+  export AGENT_WEB_SEARCH="${AGENT_WEB_SEARCH:-mcp}"
+  source search-flags.sh || exit 1
   AGENT_OK=1
   cat agent-trader-prompt.md | claude \
-    --model "${AGENT_MODEL:-claude-sonnet-4-6}" \
+    --model "$MODEL_ID" \
     --print --output-format stream-json --verbose \
     --permission-mode acceptEdits \
-    --allowedTools "Bash WebSearch WebFetch Read Write Edit" \
+    "${SEARCH_FLAGS[@]}" --allowedTools "Bash WebFetch Read Write Edit $SEARCH_TOOLS" \
     > "$AGENT_TRANSCRIPT" 2> "$RUN_TMP/agent-run.err" || AGENT_OK=0
   "$PY" transcript_stats.py "$AGENT_TRANSCRIPT" "$AGENT_LOG" \
     "$RUN_TMP/agent-transcript.redacted.jsonl" || AGENT_OK=0

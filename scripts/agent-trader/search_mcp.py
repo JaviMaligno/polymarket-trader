@@ -248,11 +248,15 @@ def _clamp(n):
     return max(1, min(HARD_MAX, n))
 
 
-def _first_working(query, backends, max_results, fetch):
+def _first_working(query, backends, max_results, fetch, excluded=()):
     errors = []
     for name, url, parse in backends:
         try:
             rows = parse(fetch(url))
+            if excluded:
+                rows = [row for row in rows
+                        if not ('.' + (urllib.parse.urlsplit(row['url']).hostname or '').rstrip('.'))
+                        .endswith(excluded)]
         except Exception as exc:  # network, HTTP status, unparseable page
             errors.append(f"{name}: {type(exc).__name__}: {exc}")
             continue
@@ -262,13 +266,19 @@ def _first_working(query, backends, max_results, fetch):
     raise SearchError("all search backends failed — " + "; ".join(errors))
 
 
-def web_search(query, max_results=DEFAULT_MAX, fetch=None):
+def web_search(query, max_results=DEFAULT_MAX, fetch=None, exclude_domains=()):
     fetch = fetch or _fixture_fetch() or http_fetch
-    q = urllib.parse.quote_plus(query)
+    if (not isinstance(exclude_domains, (tuple, list)) or len(exclude_domains) > 8
+            or any(not isinstance(d, str) or len(d) > 253
+                   or not re.fullmatch(r'(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}', d)
+                   for d in exclude_domains)):
+        raise SearchError('exclude_domains accepts up to eight bare publisher domains')
+    domains = sorted({d.lower() for d in exclude_domains})
+    q = urllib.parse.quote_plus(query + ''.join(' -site:' + d for d in domains))
     return _first_working(query, [
         ("duckduckgo", f"https://html.duckduckgo.com/html/?q={q}", parse_ddg),
         ("bing", f"https://www.bing.com/search?q={q}&format=rss", parse_bing_rss),
-    ], max_results, fetch)
+    ], max_results, fetch, tuple('.' + d for d in domains))
 
 
 def news_search(query, max_results=15, fetch=None, post=None):
@@ -290,9 +300,11 @@ TOOLS = {
     "web_search": (web_search, {
         "description": "Search the web (DuckDuckGo, Bing fallback). Returns title, the "
                        "publisher URL itself and a snippet. Open a result with WebFetch "
-                       "before relying on it.",
+                       "before relying on it. If blocked, retry with exclude_domains "
+                       "to find independent sources.",
         "inputSchema": {"type": "object", "properties": {
             "query": {"type": "string"},
+            "exclude_domains": {"type": "array", "items": {"type": "string"}, "maxItems": 8},
             "max_results": {"type": "integer", "minimum": 1, "maximum": HARD_MAX}},
             "required": ["query"]}}),
     "news_search": (news_search, {
@@ -330,7 +342,8 @@ def handle(msg):
         if name not in TOOLS:
             return _reply(mid, _tool_error(f"unknown tool {name!r}"))
         try:
-            out = TOOLS[name][0](args["query"], args.get("max_results", DEFAULT_MAX))
+            options = {"exclude_domains": args.get("exclude_domains", [])} if name == "web_search" else {}
+            out = TOOLS[name][0](args["query"], args.get("max_results", DEFAULT_MAX), **options)
             result = {"content": [{"type": "text",
                                    "text": json.dumps(out, ensure_ascii=False)}]}
         except (KeyError, SearchError) as exc:

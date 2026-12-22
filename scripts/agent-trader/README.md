@@ -81,13 +81,28 @@ An attempt by itself never counts as a receipt.
 
 Before finishing (and after continued research), submit `coverage.example.json` via
 `python decision_audit.py coverage <packet.json>`. It merges the candidate IDs,
-criterion-read flags and opened source URLs into private run state. The coverage is
+shared story slugs, criterion-read flags and opened source URLs into private run state. The coverage is
 explicitly self-reported. Blocked pages and headlines do not qualify as opened sources.
 After saving, the command checks the entire run and exits nonzero on gaps. Add
 missing receipts or coverage for the listed market IDs and repeat the command.
 If a quote is unavailable, report the unresolved ID and preserve the incomplete audit.
 The runner snapshots research counts and decision coverage after final run checks;
 missing coverage or unlogged candidates are surfaced as incomplete, not inferred zero.
+
+The scheduled runner uses up to two continuations of the same session. It checks
+12 successful fetches, six distinct stories and missing decision or coverage records.
+Each story needs a decision on a new candidate, a reported criterion read and a
+source URL matching a successful WebFetch in this run. Story grouping is self-reported.
+The first pass also triggers a retry if at least half the new decisions lack evidence.
+Use `web_search` with `exclude_domains` to look for independent coverage after a block.
+Keep the evidence veto when alternatives fail. The final snapshot reports shortfalls
+separately from accounting completeness.
+
+On main, the review delivery job checks the published review history for this
+GitHub run ID every minute. After 15 minutes without a matching review it requests
+one recovery from the review routine and checks for another 15 minutes. A missing
+review fails that job. An unreadable history at the retry point fails without
+starting a second session. Validation, rehearsal and skipped catch-ups are excluded.
 
 `python decision_audit.py report` is read-only and shows the four-week observation
 window; see [RESEARCH-MONITORING.md](RESEARCH-MONITORING.md). The scheduled runner
@@ -112,19 +127,15 @@ researcher's label, is enforced and stored. There is no keyword classification.
 Exposure without a stored group stops the run until one is supplied through a
 reviewed data migration. Historical entry probabilities are never rewritten.
 
-The investigator writes a proposal; `record` launches a separate CLI session with
-only WebSearch/WebFetch, no Bash/Write/Edit, no MCP servers and no conversation
-reuse. It can veto without offering another trade. The default review model is
-`claude-sonnet-4-6` (`entry_gate.DEFAULT_MODEL`); the workflow sets `AGENT_MODEL` once and
-passes it to both the researcher and `AGENT_REVIEW_MODEL`. Both are stamped on every bet
-(`model`, `review_model`); bets without them are Sonnet 4.6. Before changing the model, run
-the workflow with `validation_only` (answer + WebSearch smoke) and then `rehearsal` (a full
-run, nothing published). Claude Code's WebSearch forces `tool_choice`, which Sonnet 5.5
-rejects with a 400, so 5.5 runs with `AGENT_WEB_SEARCH=mcp`: `search_mcp.py` (keyless
-DuckDuckGo/Bing web search + Google News RSS, stdlib MCP stdio server) replaces WebSearch
-for both the researcher (`search-flags.sh`) and the reviewer
-(`entry_gate.reviewer_tool_args`). It inherits the existing
-local login or Foundry authentication. Allow up to 10 minutes per review — the workflow
+The investigator writes a proposal. `record` launches a separate CLI session with
+search and WebFetch, without Bash, Write, Edit or conversation reuse. Both models
+default to `claude-sonnet-5-6` (`anthropic/claude-sonnet-5.6` on OpenRouter).
+Each bet records `model` and `review_model`. Older unstamped bets used Sonnet 4.6.
+Use `validation_only` for the short model, search and risk-group checks.
+`rehearsal` runs full research without publishing and incurs additional usage.
+The scheduled and local defaults use `AGENT_WEB_SEARCH=mcp` for both researcher
+and reviewer through `search_mcp.py` (DuckDuckGo/Bing and Google News RSS).
+Allow up to 10 minutes per review — the workflow
 raises the agent's Bash timeout to 15 minutes so `record` is never backgrounded.
 
 Python requires the full current description and paragraph count, sourced payout

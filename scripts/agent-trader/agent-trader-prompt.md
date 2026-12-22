@@ -166,6 +166,14 @@ Working dir: `scripts/agent-trader/`. The harness is `agent_trader.py`. Bets log
    seats" that Bet 15's `p_hat` rested on. The same caution applies to any projection
    whose method you cannot inspect.
 
+   **Recover missing evidence before declining.** If the publisher is blocked, search
+   for the underlying document, transcript or statement on the issuing body's site.
+   With MCP, pass the blocked hostnames in `web_search`'s `exclude_domains` (e.g.
+   ["example.com"]) and try another independent outlet or local-language reporting.
+   Open the returned URLs with WebFetch. Respect access restrictions. Identify which
+   condition remains unverified if these alternatives fail. Never force an estimate
+   or substitute another source for a mandatory resolution source.
+
    **Record each researched decline with the harness.** Read `decline.example.json`.
    Write a JSON packet beside the frozen run-state file, then run
    `python decision_audit.py decline /path/to/decline.json`. Include the considered side,
@@ -250,7 +258,9 @@ Working dir: `scripts/agent-trader/`. The harness is `agent_trader.py`. Bets log
    Before finishing, read `coverage.example.json`, write a coverage packet beside
    the run state and call `python decision_audit.py coverage /path/to/coverage.json`.
    List every candidate you actually researched, whether proposed or declined, with
-   its market ID, whether you read the criterion, and only source URLs you opened.
+   its market ID, a short lowercase hyphenated `story` slug shared by all markets
+   on the same underlying story across passes, whether you read the criterion,
+   and only exact source URLs that returned content in WebFetch.
    Headlines/blocked fetches are not opened sources. This is explicitly self-reported
    coverage; the operator also sees independently counted fetches and logged decisions.
    On a continuation, submit additional/updated candidates: coverage merges by market

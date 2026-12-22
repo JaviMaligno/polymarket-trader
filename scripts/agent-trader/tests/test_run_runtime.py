@@ -104,6 +104,14 @@ class ModelTests(unittest.TestCase):
     def test_gate_default_matches_the_workflow(self):
         self.assertEqual(entry_gate.DEFAULT_MODEL, _default_model(self.wf))
 
+    def test_sonnet_56_deployment_and_local_default(self):
+        from unittest.mock import patch
+        self.assertEqual(_default_model(self.wf), 'claude-sonnet-5-6')
+        with patch.dict(os.environ, ANTHROPIC_BASE_URL='https://openrouter.ai/api'):
+            self.assertEqual(entry_gate.provider_model(entry_gate.DEFAULT_MODEL),
+                             'anthropic/claude-sonnet-5.6')
+        self.assertIn('entry_gate.DEFAULT_MODEL', (HERE / 'run-local.sh').read_text(encoding='utf-8'))
+
     def test_model_override_only_applies_to_rehearsals(self):
         """A rehearsal may try another model (4.6 vs 5.5 under the same harness,
         2026-10-12). A published run may not: the model is stamped on every bet and a

@@ -166,7 +166,7 @@ class WorkflowExitCodeTests(unittest.TestCase):
                 script = (f"python() {{ return {code}; }}\n"
                           + self._guard_block() + "\necho STEP_CONTINUED\n")
                 # Script on stdin, not argv: argv quoting differs between bash builds.
-                out = subprocess.run(["bash", "-e", "-s"], input=script.encode("utf-8"),
+                out = subprocess.run([shutil.which("bash"), "-e", "-s"], input=script.encode("utf-8"),
                                      capture_output=True, timeout=30)
                 out = subprocess.CompletedProcess(out.args, out.returncode,
                                                   out.stdout.decode("utf-8", "replace"),
