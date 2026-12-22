@@ -78,6 +78,7 @@ class Stats:
     fetches: int = 0
     ok_fetches: int = 0
     opened_urls: set[str] = field(default_factory=set)
+    search_urls: set[str] = field(default_factory=set)
     news_decoded: int = 0
     news_attempted: int = 0
     num_turns: int | None = None
@@ -104,6 +105,7 @@ def parse(raw: str) -> Stats:
     finals: list[str] = []
     fetch_ids: dict[str, str] = {}
     news_ids: set[str] = set()
+    search_ids: set[str] = set()
     for line in raw.splitlines():
         try:
             ev = json.loads(line)
@@ -130,6 +132,7 @@ def parse(raw: str) -> Stats:
                         news_ids.add(block.get("id"))
                     if name in SEARCH_TOOLS:
                         s.searches += 1
+                        search_ids.add(block.get("id"))
                         q = (block.get("input") or {}).get("query")
                         if q and q not in s.queries:
                             s.queries.append(q)
@@ -139,6 +142,16 @@ def parse(raw: str) -> Stats:
         elif ev.get("type") == "user":
             content = (ev.get("message") or {}).get("content")
             for block in content if isinstance(content, list) else []:
+                if (isinstance(block, dict) and block.get("type") == "tool_result"
+                        and block.get("tool_use_id") in search_ids and not block.get("is_error")):
+                    # MCP returns a JSON result list. Only publisher URLs count for the smoke test.
+                    try:
+                        payload = json.loads(_result_text(block.get("content")))
+                    except ValueError:
+                        payload = None
+                    if isinstance(payload, dict) and isinstance(payload.get("results"), list):
+                        s.search_urls.update(row["url"] for row in payload["results"]
+                                             if isinstance(row, dict) and isinstance(row.get("url"), str))
                 if (isinstance(block, dict) and block.get("type") == "tool_result"
                         and block.get("tool_use_id") in news_ids):
                     m = re.search(r'"resolved":\s*"(\d+)/(\d+)"',
@@ -321,6 +334,16 @@ def redact(raw: str, env) -> str:
 
 
 def main(argv: list[str], env=os.environ) -> int:
+    if len(argv) == 2 and argv[0] == "verify-search":
+        stats = parse(Path(argv[1]).read_text(encoding="utf-8"))
+        match = re.fullmatch(r"SEARCH_OK\s+(https?://\S+)", stats.final_text.strip())
+        if (stats.completed and not stats.last_is_error and match
+                and match[1] in stats.search_urls & stats.opened_urls):
+            print("SEARCH_OK: WebFetch returned content from a search result")
+            return 0
+        print(f"Search smoke failed ({len(stats.search_urls)} search URLs, "
+              f"{len(stats.opened_urls)} opened).", file=sys.stderr)
+        return 1
     if argv and argv[0] == "depth":
         return depth(argv[1:], env)
     if len(argv) != 3:

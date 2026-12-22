@@ -124,11 +124,10 @@ jobs:
           echo "Reply with exactly: MODEL_OK" | claude --model "$AGENT_MODEL_ID" --print \
             | tee /tmp/smoke.log
           grep -q MODEL_OK /tmp/smoke.log
-          echo "Use your web search tool once to find today's Brent crude price. Reply SEARCH_OK, the number and one source URL; reply SEARCH_FAILED if the tool errors." \
+          echo "Use news_search to find a recent space exploration story. Use WebFetch on a returned article URL to read its title. If blocked try up to two other returned articles. Only after reading one reply exactly SEARCH_OK followed by a space and its exact original URL. Otherwise reply SEARCH_FAILED." \
             | claude --model "$AGENT_MODEL_ID" --print "${SEARCH_FLAGS[@]}" \
-                --allowedTools "$SEARCH_TOOLS" | tee /tmp/search.log
-          grep -q SEARCH_OK /tmp/search.log
-          grep -q "https\?://" /tmp/search.log
+                --output-format stream-json --verbose --allowedTools "WebFetch $SEARCH_TOOLS" > /tmp/search.jsonl
+          python scripts/agent-trader/transcript_stats.py verify-search /tmp/search.jsonl
           # The reviewer assigns the risk group the concentration veto enforces: prove the
           # live model returns one, and groups by shared driver rather than shared words.
           cd scripts/agent-trader

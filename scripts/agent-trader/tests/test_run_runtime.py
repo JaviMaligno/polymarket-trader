@@ -142,8 +142,9 @@ class ModelTests(unittest.TestCase):
         smoke = smoke[:smoke.index("- name:", 10)]
         self.assertIn("source scripts/agent-trader/search-flags.sh || exit 1", smoke)
         self.assertIn('"${SEARCH_FLAGS[@]}"', smoke)
-        self.assertIn('--allowedTools "$SEARCH_TOOLS"', smoke)
-        self.assertIn("grep -q SEARCH_OK", smoke)
+        self.assertIn('--allowedTools "WebFetch $SEARCH_TOOLS"', smoke)
+        self.assertIn("--output-format stream-json", smoke)
+        self.assertIn("transcript_stats.py verify-search", smoke)
 
     def test_models_are_recorded_on_the_bet(self):
         import os
