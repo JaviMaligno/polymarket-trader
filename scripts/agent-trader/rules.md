@@ -57,6 +57,7 @@ These rules add to `agent-trader-prompt.md`; they do not repeat it. Each one nam
 - Count and shortlist candidates from step 2's Python filter on the full `diversify(fetch_candidates())` list, never from the printed `candidates` listing: it prints 60 rows. Run 36 read 60 of 231 as the whole list, found "only 5" mid-priced markets and missed about a dozen non-noise stories. [Run 36, review 2026-12-15]
 - A NO at an effective entry of 0.95 or more (a YES longshot at 0.05 or less) cannot clear the 0.05 bar even at a conservative p_yes of zero. Fill the shortlist from the 0.10-0.90 set before widening. [Run 36, review 2026-12-15]
 - When `record`, `history` or any API call fails with an HTTP error, read the status code before concluding "no data": a 410 means the endpoint is retired. "No price history returned" in Runs 35-36 was the retired CLOB `prices-history` (HTTP 410), which also blocked every `record` until #367. Report the failure in lessons. [Run 37]
+- When one `decline` call fails, retry only that one. A retry script that re-ran all six appended duplicate receipts for five markets. [Run 40, review 2026-12-24]
 
 ## Market families
 

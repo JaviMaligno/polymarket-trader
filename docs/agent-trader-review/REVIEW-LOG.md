@@ -12,59 +12,58 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-21 (cloud routine, chained from run 50905134774 — Mon 12-21 cron, Run 39; also
-covers Runs 37-38 of 12-17, whose chained reviews never landed here)._
+_Updated 2026-12-24 (cloud routine, chained from run 51653031063/1 — Thu 12-24 cron, Run 40, the
+first research run under Sonnet 5.6)._
 
-- **Record:** 20 bets, 18 resolved, 11-7, P&L −$48.35, bankroll $951.65, verdict `too_few`
-  (mean −$2.69/bet, CI [−11.46, +6.17]). **2 open ($50):**
-  - Bet 19, NO on 678416 (Avengers: Doomsday top domestic calendar-2026 gross, BOM, Dec 31) at
-    0.880; YES 0.007 (Doomsday opened $365M vs Spider-Man's $437M; Spider-Man ~$935M+ total).
-    Effectively won: +$3.20 at resolution (ends 2027-01-08).
-  - Bet 20, YES on 2431414 (OpenAI has the best Arena text model, **style control off**, Dec 31
-    12:00 ET) at 0.602, fee 0.4975, p̂ 0.78 (reviewer 0.76), reviewed edge +0.146; if won
-    +$16.03, if lost −$25.50. Ends 2027-01-01. Placed 21:42 UTC, ~2 h after the Opus/Sonnet 5.6
-    launch moved it 0.78 → 0.57. Weak points: on the resolution view the lead over Gemini 4 Carbon
-    is 8 points, from a URL the agent built itself ("summarizer-derived, weak"); the headline
-    24-46 points are the style-control-ON view; the reviewer called that page "opened" without the
-    caveat. It bets against a same-hour repricing, which `rules.md` (Bet 14) warns about.
-    Arena is not reachable from the review environment (proxy 403).
-- **Regime:** Sonnet 5.5 via OpenRouter + `search_mcp.py`, Mon + Thu 13:07 UTC. Since 12-01: per-
-  market fees (#360) + six-stories shortlist (#361); #367 (operator, 12-17: Data API v2 price
-  history + `record_rejected` receipts) is a repair, not a regime change. Count of this regime:
-  1 placed (Bet 20), 0 resolved. GitHub delays: Run 37 ~5.2 h, Run 39 ~8.5 h.
-- **Funnel:** Run 37: 8 candidates, `record` blocked by HTTP 410 (OpenAI proposal never reached the
-  reviewer), audit incomplete. Run 38 (dispatch): 4 candidates, 0 proposals. Run 39: 4 candidates,
-  3 insufficient evidence, 2 proposal attempts, 1 review, 1 bet. Six-story target missed in all three
-  first passes. Runs since 11-23: 10, bets 2 (≈0.5 bets/week).
-- **Forecast scoring:** 38 forecasts, 18 resolved / 10 stories, Brier agent 0.2686 vs market
-  0.2533 (diff +0.015, 97.5 % CI [−0.016, +0.054]), `collecting` (first look at 50 / 25 stories;
-  at ~3.5 resolutions and ~2 new stories a week, around mid/late Feb 2027). Clusters: +Iran
-  (7745901, 7155713), +Nvidia-Huang (6999516), new `avengers-doomsday-box-office-2026` (678416,
-  678445, 6439064) and `lmarena-best-model-dec-2026` (2431412-4).
-- **Verdict bar reached ~Jan 8** when Bets 19 and 20 resolve (20 resolved). It will read `no_edge`
-  in every case (both win: mean −$1.46/bet; Bet 20 loses: −$3.53), with a CI that straddles 0.
-  The review that reaches it brings the decision with numbers (forecast scoring stays the headline,
-  operator 12-01).
-- **November window: closed 2026-12-01** (bar 0.05 on the conservative estimate, sizing, model).
-- **Cloud network:** Gamma, CLOB and job logs reachable; `gh api` (REST) works; arena.ai blocked.
+- **Record:** 22 bets, 18 resolved, 11-7, P&L −$48.35, bankroll $951.65, verdict `too_few`
+  (mean −$2.69/bet, CI [−11.46, +6.17]). **4 open ($100):**
+  - Bet 19, NO 678416 (Avengers top 2026 gross) at 0.880: YES 0.003, effectively won (+$3.20,
+    ends 2027-01-08). Sibling 678445 already resolved NO.
+  - Bet 20, YES 2431414 (OpenAI best Arena text model, style control off) at 0.602: now
+    0.822/0.827; agent read Arena Dec 23: GPT-6.3 Astra 1,552, Gemini 4 Carbon 1,528, Claude Fable
+    5.2 1,505. If won +$16.03, if lost −$25.50. Ends 2027-01-01.
+  - Bet 21, NO 7506658 (Hasina physically enters Bangladesh by Dec 31, Dhaka time) at 0.780,
+    p̂ 0.04, no fee; if won +$7.05, lost −$25.00. Criterion verified (terrestrial entry only). The
+    market still prices YES 0.24/0.27 against the agent's 0.04: the agent itself cites a tentative
+    Dec 27 flight / Dec 28 land-border plan and a possible Indian push-in (would resolve YES).
+  - Bet 22, YES 7488575 (no qualifying US air/missile strike on Iranian land through Dec 31, IRST;
+    market stays open 3 days after) at 0.820, p̂ 0.95, no fee; if won +$5.49, lost −$25.00.
+    Criterion verified. Weak point: the hourly drop 0.875 → 0.815 on Dec 24 had no cause found
+    and tankers were hit that day; it fades a same-day repricing (`rules.md`, Bet 14).
+  - Concentration OK: four different stories; Iran siblings declined for concentration.
+- **Regime:** since 2026-12-22 (operator, #368) Sonnet 5.6 for researcher and reviewer, alternative
+  sources and bounded resumes for evidence or story gaps. Mon + Thu 13:07 UTC; Run 40 started ~6.4 h
+  late. Count of this regime: 2 placed (Bets 21-22), 0 resolved. Bet 20 belongs to the previous one.
+- **Funnel (Run 40):** 22 candidates, 11 stories (target met), 62 pages with content over 3 passes
+  (42 before the first resume), 45 searches, decoder 216/226, 5 insufficient-evidence (4 are the
+  unfought Jake Paul bout), 2 proposals, 2 reviews, 2 bets. Audit incomplete only for 1426260
+  (`decline` refused a >3 % spread; fixed by #369). Runs since 11-26: bets 19-22 ≈ 1 bet/week.
+- **Forecast scoring:** 47 forecasts, 19 resolved / 11 stories, Brier agent 0.2704 vs market 0.2575
+  (diff +0.013, 97.5 % CI [−0.017, +0.048]), `collecting` (first look at 50 / 25 stories; ~mid/late
+  Feb 2027). Clusters +16 markets (Iran +3, chip bill, US-Cuba, Fed Jan 2027, Jake Paul, Ornn).
+- **Verdict bar now arrives Jan 1-2**, not Jan 8: Bets 20-22 all end Jan 1 → 21 resolved. It reads
+  `no_edge` in every case (all four win: mean −$0.75/bet over 22; at 21 resolved −$0.94). The review
+  that reaches it brings the decision with numbers; forecast scoring stays the headline (12-01).
+- **Cloud network:** Gamma, CLOB, job logs and `gh api` (REST, authenticated as the operator) work.
 
 ### ⏰ Pendientes
 
-1. **Bet 20 post-mortem (Jan 1-2):** if it loses, append a lessons correction: the edge rested on
-   the wrong leaderboard view and on fading a same-hour repricing. If it wins, still note the
-   8-point weak-source lead. Check whether Opus 5.6 listed on Arena and where.
-2. **Bet 19 post-mortem (~Jan 8):** expected win; note p̂ 0.02 vs a market that traded 0.12-0.37.
-   Fold the Run 31 calendar-year/domestic rule then.
-3. **Verdict at n=20 (~Jan 8):** bring the decision (it will read `no_edge`), with the forecast state.
-4. **Missing reviews of 12-17:** Runs 37 and 38 fired the routine (HTTP 200, sessions
-   cse_01XZy58VqMuVPynvxCXtim2f and cse_01XZy58X6gfTSwMNS2984ys2) and the Fri 12-18 backup should
-   have caught them; none committed here. Next chained run: confirm its review lands.
-5. **Six stories:** missed in Runs 37-39 first passes (5, 1, 4 stories). If Run 40 misses again,
-   look at per-candidate orchestration (the skill's next lever).
-6. **Blocked publishers:** Run 39 3/4 insufficient evidence, but blocking was decisive in ~2/4
-   (Variational: X 402, no fallback would reach it; Rubio: Politico/Independent; Maduro is the Bet 15
-   sibling pattern). Decided not to build the fallback yet. If Run 40 or 41 is ≥50 % insufficient
-   evidence caused by blocked publisher pages (not X), implement it (inside Authority, 11-26 note).
+1. **Bets 20, 21, 22 post-mortems (Jan 1-4; Bet 22's market stays open to Jan 3 IRST):** Bet 20 —
+   if it loses, lessons correction on the wrong leaderboard view and fading a same-hour repricing;
+   check where Opus 5.6 listed. Bet 21 — the market held 0.25 against p̂ 0.04: if YES, dig in (push-in
+   scenario the agent named but priced at 4 %). Bet 22 — if a strike happens, note the uncaused
+   Dec 24 repricing it faded.
+2. **Verdict at n≥20 (first review after Jan 1):** bring the decision (it reads `no_edge`) with the
+   forecast state and the first two resolutions of the Sonnet 5.6 regime.
+3. **Bet 19 post-mortem (~Jan 8):** expected win; note p̂ 0.02 vs a market that traded 0.12-0.45;
+   fold the Run 31 calendar-year/domestic rule then.
+4. **#369 effect (Run 41):** a wide-spread candidate gets its receipt; audit complete unless
+   something else is missing. Duplicate receipts: the new rule asks to retry only the failed call.
+5. **Chained review delivery:** this review was chained and landed the same day. The missing 12-17
+   reviews (old ⏰4) stay unexplained; close if Run 41's chained review lands too.
+6. **Blocked publishers:** Run 40 insufficient evidence 5/22, none caused by blocked publishers
+   (congress.gov 403 weakened the chip decline, which still had estimates). Re-check at Run 41; close if
+   below 50 % again.
 7. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
 8. **Near-miss band (all resolve Dec 31, check Jan 1-2):** 1796706 Lutnick (YES 0.028), 666659
    Hegseth (0.047), 7287077 Huang (0.008), 5426105 Syria-Yemen (0.075).
@@ -72,6 +71,29 @@ covers Runs 37-38 of 12-17, whose chained reviews never landed here)._
    nothing.
 
 ## Histórico
+
+### 2026-12-24 — cloud routine, chained from run 51653031063/1 (Thu 12-24 cron, Run 40)
+
+<!-- reviewed-run: 51653031063/1 -->
+
+- Step 0: run 51653031063 attempt 1 (schedule, created 19:29 UTC, ~6.4 h late; start SHA e189572 =
+  #368, track-record commit d065b41) ran the LLM: AGENT_OK=1, `## Run 40` + two `### Continued
+  research`, model `anthropic/claude-sonnet-5.6`, 45 searches, 93 fetches, 62 with content over
+  3 passes, 1,488 s, decoder 216/226, lessons guard OK, entry audit 2 entries, no failure signatures
+  (the `--oprator` line is a workflow test). `Decision audit incomplete`: only `unlogged` 1426260.
+- Integrity OK: 22 rows, settlement formula matches on 18 resolved, Σpnl −$48.35 = metrics 12-24
+  row ($951.65). No open bet past its end date (no evaluate). Forecast update added 678445 NO.
+  Quoted if won/lost/bankroll for all four open bets match `positions`.
+- Bets 21-22: criteria re-read on Gamma and match the agent's reading; narrative risks in Estado
+  actual. No injected instructions in run text. Blind intact (no side split in Run 40); suite 344 OK.
+- Found: `decline` reused the entry gate's 3 % spread cap, so 1426260 (0.521/0.577 after the 18:00
+  UTC Trump-NBC jump) could not get a receipt in three attempts → PR #369. The agent's retry script
+  also re-appended five receipts (harmless: audit and scoring keep one per market) → rule folded.
+- ⏰ closed: six stories CONFIRMED met (11); blocked publishers not decisive this run → ⏰6; Run 37-38
+  missing reviews unexplained → ⏰5; Bets 19/20 carried (now ⏰1, ⏰3); verdict date moved to Jan 1-2.
+- Done: PR #369 (decline receipts at any spread); observation row (Run 40); clusters +16 markets;
+  1 rule in `rules.md` (retry only the failed decline). No lessons correction (no resolution).
+- Asked: nothing; heads-up that the verdict bar arrives Jan 1-2 and will read `no_edge`.
 
 ### 2026-12-21 — cloud routine, chained from run 50905134774 (Mon 12-21 cron, Run 39) + Runs 37-38
 
