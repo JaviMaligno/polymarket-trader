@@ -1,6 +1,6 @@
 """Deterministic research accounting; source/criterion coverage is self-reported.
 
-Declines use a newly fetched quote and the entry gate's executable/fee arithmetic.
+Declines use a newly fetched quote and the entry gate's fee arithmetic (no spread cap).
 snapshot(state, raw_transcript, declines) is pure; upsert_run(row, path) persists
 one row per UUID. Rehearsal CLI snapshots only print and never persist history.
 """
@@ -108,7 +108,7 @@ def record_decline(packet, state_path, log_path=DECLINES, fetch_market=None):
         if isinstance(value, bool) or not isinstance(value, (str, float, int)):
             raise ValueError('invalid quote')
         quoted[key] = entry_gate.number(float(value))
-    entry = entry_gate.executable(quoted, side)
+    entry = decline_entry(quoted, side)
     rate = agent_trader.fee_rate(quoted)
     effective = entry_gate.effective_entry(entry, rate)
     def edge(probability):
@@ -130,6 +130,20 @@ def record_decline(packet, state_path, log_path=DECLINES, fetch_market=None):
     with Path(log_path).open('a', encoding='utf-8') as fh:
         fh.write(encoded + '\n')
     return row
+
+
+def decline_entry(market, side):
+    """Executable price of the side a decline refers to, at any spread.
+
+    The 3% spread cap belongs to entries (entry_gate.executable). A decline is a
+    record of a decision and a forecast; a market whose spread widened after the
+    candidate listing must still get its receipt (Run 40, 1426260: three rejected
+    declines left the audit incomplete and the forecast unscored).
+    """
+    bid, ask = float(market['bestBid']), float(market['bestAsk'])
+    if not 0 < bid <= ask < 1:
+        raise ValueError('invalid quote')
+    return ask if side == 'YES' else 1 - bid
 
 
 def record_coverage(packet, state_path):

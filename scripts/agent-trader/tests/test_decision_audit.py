@@ -56,6 +56,20 @@ class DecisionAuditTests(unittest.TestCase):
         self.assertEqual(row['run_id'], self.s['run_id'])
         self.assertTrue(row['coverage_self_reported'])
 
+    def test_wide_spread_market_still_gets_its_decline_receipt(self):
+        """Run 40: 1426260 widened to 0.521/0.577 and decline refused it three times."""
+        row = self.record(dict(packet(), p_hat_yes=.45, conservative_p_yes=.55),
+                          market=dict(MARKET, bestBid=.521, bestAsk=.577))
+        self.assertAlmostEqual(row['entry'], 1 - .521)
+        self.assertEqual(row['best_ask'], .577)
+        with self.assertRaisesRegex(ValueError, 'spread'):
+            entry_gate.executable(dict(MARKET, bestBid=.521, bestAsk=.577), 'NO')
+
+    def test_decline_still_rejects_an_invalid_quote(self):
+        with self.assertRaisesRegex(ValueError, 'invalid quote'):
+            self.record(market=dict(MARKET, bestBid=.6, bestAsk=.5))
+        self.assertFalse(self.log.exists())
+
     def test_run27_range_cannot_be_logged_below_threshold(self):
         for p_hat in (.40, .45):
             p = dict(packet(), p_hat_yes=p_hat, conservative_p_yes=.45)
