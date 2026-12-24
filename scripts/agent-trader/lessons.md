@@ -1907,3 +1907,60 @@ State (this run's `positions`): Bet 19, NO on 678416: entry(held) 0.880, mark(he
 **Proposed rules:** (1) Before declaring a price drop "unexplained", search the same-hour news on the sibling markets: the OpenAI drop and the Anthropic jump were one launch. [Run 39]
 
 **Running record:** 20 bets, 11-7 resolved, 2 open ($50 at risk); P&L net -$48.35; bankroll $951.65.
+
+## Run 40 — 2026-12-24 (one new bet: NO on Hasina returning; three open positions)
+
+State (this run's `summary`): 21 bets, 11-7 resolved, P&L net -$48.35, bankroll $951.65, $75 at risk. `evaluate` resolved nothing new.
+
+**Open positions (this run's `positions`):**
+- Bet 19, NO on 678416: entry(held) 0.880, mark(held) 0.997, delta(held) +0.117, edge@entry +0.100, if won +3.20, if lost -25.21 (bankroll 954.85 / 926.44). `history --open`: 0.121 YES at entry, max 0.447 on 2026-12-14, 0.003 now. I did no new box-office research. The news was not all in the entry price (YES rose later, then collapsed). Strengthened on price, not confirmed (resolves 2027-01-08); falsified if Doomsday's 2026 domestic total passes Spider-Man's.
+- Bet 20, YES on 2431414: entry(held) 0.602, mark(held) 0.835, delta(held) +0.233, edge@entry +0.178, if won +16.03, if lost -25.50 (967.68 / 926.15). (1) Marginal seller's risk: a rival listing before Dec 31. (2) `history --open`: 0.797 at entry, 0.696 on Dec 22, 0.835 now; the Astra listing (0.674 on Dec 16) was already priced. (3) arena.ai/leaderboard/text (opened, Dec 23 data): GPT-6.3 Astra 1,552, Gemini 4 Carbon 1,528, Claude Fable 5.2 1,505. (4) Strengthened; falsified by a non-OpenAI model listing above Astra.
+- Bet 21 (new), NO on 7506658: entry(held) 0.780, edge@entry +0.180, no mark yet; if won +7.05, if lost -25.00 (958.70 / 926.65).
+
+**Bet 21 — NO on "Sheikh Hasina returns to Bangladesh by Dec 31" @ 0.780, $25, reviewed edge +0.140, fee 0.** Family (i): the market priced an announced homecoming; the criterion needs physical entry into Bangladeshi land territory. India's MEA says only Bangladesh can issue the travel document (TheWire, Prothom Alo, opened); passport revoked and a permit refused (Open Magazine, opened); Bangladesh says extradition is the only legal way (bdnews24, opened). p_hat_yes 0.04. Counter: a tentative Dec 27 flight / Dec 28 land-border plan, claimed backchannel talks, and Bangladesh saying it would arrest her if she entered, so an Indian push-in would resolve YES. Falsified by Indian facilitation, a travel permit, or her arrival at Petrapole or aboard the flight.
+
+**Declined:**
+- AI-chip export licensing law (1426260) and chip location verification law (1426259): both jumped from about 0.07 to 0.5-0.6 at 18:00 UTC on Dec 24 when Trump told NBC he will sign S.6088. The open question is the criterion, not the signature. Opened summaries show a 15-day congressional notice (no joint-resolution block mentioned) and a menu of verification options (audits, attestations, location checks). congress.gov and govtrack returned 403, so neither payout condition is verified. Estimates NO-side p_hat_yes 0.45, conservative 0.55: no edge. Worth re-checking against the bill text if it becomes readable.
+- Houthis capture Taiz by Jan 31 (7398143): YES rose 0.24 to 0.37 with the capture of Mount al-Arous (clashreport, opened); siblings Dec 31 ~0.09 and Mar 31 ~0.55. p_hat_yes 0.25, conservative 0.35: conservative edge +0.01.
+- Israel-Iran ceasefire through Jan 31 (7669610): no strike calendar opened; null estimate.
+- Variational token by Dec 31 (690683): no TGE date or cutoff announced, but the team's stated target is late 2026, its X account is unfetchable, and YES spiked to 0.64 on Dec 23. p_hat_yes 0.20, conservative 0.35: below threshold.
+- Ornn B200 January average above $8.00 (7277905): $7.87 on Dec 23 (data.ornn.com); no edge.
+
+**Audit gap:** `decline` rejected 1426260 three times ("invalid quote or spread exceeds 3%"), so `coverage` still lists it as missing a receipt. Coverage itself is saved. My retry script also re-appended the other five receipts, so `declines.jsonl` holds duplicate rows for this run.
+
+**Process:** six stories researched (Hasina, chip law, Taiz, Israel-Iran, Variational, Ornn). Ornn and Israel-Iran got one page each, so those two declines are shallow. news_search was rate-limited for part of the run.
+
+**Proposed rules:** None.
+
+**Running record:** 21 bets, 11-7 resolved, 3 open ($75 at risk); P&L net -$48.35; bankroll $951.65.
+
+### Continued research
+
+**New bet 22: YES on "US x Iran effective ceasefire continues through Dec 31" (7488575) @ 0.820, $25, reviewed edge +0.100.** Family (ii), hazard rate. p_hat_yes 0.95. Decided by France 24 (opened): Trump, Dec 22, "not looking for anything immediate"; Gulf News (opened): decision pointed to January. Last US strike on Iranian land found: Nov 2-3 on Qeshm (CBS, opened). Counter: the crowd prices about 18% for a strike in seven days (5-6% by Dec 25), tankers were hit on Dec 24, and a defensive strike needs no notice. Daily path 0.505 (Dec 1), 0.175 (Dec 5), 0.555 (Dec 21); hourly 0.875 then 0.815-0.845 on Dec 24, cause not found. Falsified by a credible report of a US air or missile strike on Iranian land. `positions`: entry(held) 0.820, edge@entry +0.130, no mark yet, if won +5.49, if lost -25.00 (957.14 / 926.65).
+
+**Declined:**
+- US strike on Cuba by Dec 31 (1107582): NBC (opened), Trump will "figure it out" within weeks; p_hat 0.015, conservative 0.03, under 0.05 at a NO entry near 0.925.
+- US x Cuba military clash 2026 (1439093): same NBC and ABC sources; NO price too high for the bar.
+- Díaz-Canel out by Dec 31 (1117222): ABC (opened), no imminent action; no edge.
+- US ends Iran blockade by Jan 31 (7155713): concentration with bet 22.
+- Google (2431412) and Anthropic (2431413) best model: concentration with bet 20; arena.ai (opened) Astra 1,552 vs Carbon 1,528 and Fable 5.2 1,505.
+- Jake Paul by decision (7966117): DraftKings live page and Yahoo (opened), fight not yet held, Paul -300; no edge on method, null estimate. The Doumbe and KO markets are the same fight.
+- Not re-researched: Fed (rule: skip), crypto price paths, tweet counts, other Ornn strikes.
+
+**Audit gap:** 1426260 still has no decline receipt ("invalid quote or spread exceeds 3%" on every attempt). Coverage otherwise complete.
+
+**Running record:** 22 bets, 11-7 resolved, 4 open ($100 at risk); P&L net -$48.35; bankroll $951.65.
+
+### Continued research
+
+Third pass over the step-2 list; no new bet.
+- Fed January 2027, +25bp (3215013) and no change (3215012): Yahoo Finance (opened): CME FedWatch 85% after Dec 23 PCE, market 0.875 / 0.115; Kitco (opened) agrees on direction. Declined (rates rule).
+- Israel x Iran ceasefire through Dec 31 (3399468): JPost and Times of Israel (opened): Eisenkot dismissed Netanyahu's Dec 9 strike order; Trump, "no immediate plan". YES about 0.95 leaves under 0.05 even at p 0.98.
+- US x Iran ceasefire through Jan 15 (7503885): same underlying as bet 22; declined for concentration.
+- Paul KO (7966115), Doumbe KO (7966116), Doumbe decision (7966118): Yahoo live page (opened): main event not yet held; prices add up to the bookmaker line (Paul -300). Declined, null estimates.
+- OpenAI (2431414): held (bet 20); not added to.
+- Still not researched by design: crypto price paths, tweet counts, further Ornn strikes (same story).
+
+**Audit gap:** 1426260 still has no receipt: "invalid quote or spread exceeds 3%" on every attempt. All other coverage gaps are resolved.
+
+**Running record:** 22 bets, 11-7 resolved, 4 open ($100 at risk); P&L net -$48.35; bankroll $951.65.
