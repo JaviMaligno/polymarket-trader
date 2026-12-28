@@ -1989,3 +1989,7 @@ State (this run's `summary`): 23 bets, 11-7 resolved, P&L net -$48.35, bankroll 
 **Proposed rules:** None.
 
 **Running record:** 23 bets, 11-7 resolved, 5 open ($125 at risk); P&L net -$48.35; bankroll $951.65.
+
+### Review correction — Run 41 (2026-12-28)
+
+- **Two Run 40 forecasts were confidently wrong.** On Dec 24 Run 40 declined 1107582 ("US strike on Cuba by December 31?", p_yes 0.015) and 1439093 ("US x Cuba military clash in 2026?", p_yes 0.01) as "no imminent action" after Trump said he would figure out Cuba over the next few weeks. The market held about 0.07; the US struck Cuba on Dec 28 and both resolved YES. The 0.05 bar (conservative edges +0.045 and +0.040) is all that kept them from being two $25 losses. A stated timeline of "weeks" leaves the near window open; a p_yes under 0.03 on an action a leader is publicly weighing needs a concrete blocker (a stated decision against, a legal or logistical impossibility), not the absence of an announced date. Rule added to `rules.md`.
