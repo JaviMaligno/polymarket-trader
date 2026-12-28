@@ -1964,3 +1964,28 @@ Third pass over the step-2 list; no new bet.
 **Audit gap:** 1426260 still has no receipt: "invalid quote or spread exceeds 3%" on every attempt. All other coverage gaps are resolved.
 
 **Running record:** 22 bets, 11-7 resolved, 4 open ($100 at risk); P&L net -$48.35; bankroll $951.65.
+
+## Run 41 — 2026-12-28 (one new bet: NO on impeachment by Jan 31; five open positions)
+
+State (this run's `summary`): 23 bets, 11-7 resolved, P&L net -$48.35, bankroll $951.65, $125 at risk. `evaluate` resolved nothing new.
+
+**Open positions (this run's `positions`; history quoted from `history --open`):**
+- Bet 19, NO on 678416: entry(held) 0.880, mark(held) 0.999, delta(held) +0.118, edge@entry +0.100, if won +3.20, if lost -25.21 (954.85 / 926.44). History: 0.121 YES at entry, max 0.447 on 2026-12-14, 0.002 now, so the news was not all in the entry price. No new box-office research. Strengthened on price, not confirmed (resolves 2027-01-08); falsified if Doomsday's 2026 domestic total passes Spider-Man's.
+- Bet 20, YES on 2431414: entry(held) 0.602, mark(held) 0.871, delta(held) +0.269, edge@entry +0.178, if won +16.03, if lost -25.50 (967.68 / 926.15). (1) The other side knows a rival could still list. (2) History: 0.797 at entry, 0.934 on Dec 26, 0.869 latest: the move came after entry. (3) arena.ai/leaderboard/text (opened, updated Dec 28): GPT-6.3 Astra 1,551, Gemini 4 Carbon 1,531. (4) Unchanged to strengthened; falsified by a non-OpenAI model listing above Astra before the Dec 31 check.
+- Bet 21, NO on 7506658: entry(held) 0.780, mark(held) 0.988, delta(held) +0.207, edge@entry +0.180, if won +7.05, if lost -25.00 (958.70 / 926.65). (1) The other side's case was a push-in across the border. (2) History: 0.250 YES at entry, 0.260 on Dec 27, 0.013 now. (3) France 24 (opened, Dec 28): denied entry at Petrapole, did not cross; Bangladesh says she would be arrested if she entered; she remains on the Indian side as far as the article says. Days remain to Dec 31. (4) Strengthened; falsified by her physically entering Bangladeshi land territory.
+- Bet 22, YES on 7488575: entry(held) 0.820, mark(held) 0.915, delta(held) +0.095, edge@entry +0.130, if won +5.49, if lost -25.00 (957.14 / 926.65). (1) A strike needs no notice. (2) History: 0.835 at entry, 0.915 now. (3) Al Jazeera Iran live blog (opened, Dec 28): no US or Israeli strike reported today. The US struck Cuba on Dec 28, which shows willingness to strike elsewhere. (4) Unchanged to strengthened; falsified by a credible report of a US strike on Iranian land.
+
+**Bet 23 — NO on "Trump impeached by Jan 31" (8091304) @ 0.900, $25, reviewed edge +0.079.** p_hat_yes 0.01, family (i), speed of a process. YES needs the House to PASS articles; the Democratic House is seated Jan 3, so there are 28 days. Jeffries, Clark and Aguilar said on the Dec 8-9 motion that serious fact-finding had not yet happened (CBS, opened); after the Cuba strikes leadership answered with war powers resolutions (Intercept, ABC, opened); Khanna called for impeachment (Newsweek, opened). Market created Dec 28, so the whole price path post-dates the strikes. Counter: 260 Democratic seats and any member can force a privileged resolution. Falsified by leadership scheduling articles or a markup. `positions`: if won +2.75, if lost -25.02 (954.40 / 926.63).
+
+**Declined (receipts recorded, criteria read):**
+- Cuba nationwide power-outage internet outage by Jan 31 (8046702): national blackouts Mar (two), Aug, Sep (Wikipedia, opened); ~1,400 MW deficit Dec 27 with recent improvement (CiberCuba, opened). p_hat_yes 0.48, conservative 0.40 on YES: below threshold.
+- Military action against Crimean Bridge by Jan 31 (7975614): repeated December strikes, none found since market creation (Al Jazeera, Kyiv Independent, RFE/RL, opened). p_hat_yes 0.77, conservative 0.68 on YES at 0.73: below threshold. The hourly series jumped 0.575 to 0.83 at 16:00Z Dec 28; I did not find the cause.
+- Israeli airspace closed by Jan 31 (7658217): NO at 0.84, p_hat_yes 0.10, conservative 0.15: edge +0.01.
+- Commanders win NFC East (1447967): hinges on the Giants-Lions game of Dec 28; null estimate.
+- 4 Jensen Huang affairs (6999516): price went 0.29 (Dec 16) to 0.77, cause not found; NYT, Reuters, BBC blocked; null. Run 37 flagged this as the strongest unresolved lead and it is still unread.
+
+**Process:** seven stories (impeachment, Cuba blackout, Crimean Bridge, NFC East, Israel airspace, Huang, plus position checks). Commanders, Israel airspace and Huang got one opened page each, so those declines are shallow. Blocked: Politico, AP, USA Today, Reuters, NYT, BBC, Nacionale, NJ.com. Coverage has no gaps.
+
+**Proposed rules:** None.
+
+**Running record:** 23 bets, 11-7 resolved, 5 open ($125 at risk); P&L net -$48.35; bankroll $951.65.
