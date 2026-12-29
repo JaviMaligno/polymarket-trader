@@ -7,7 +7,8 @@ score, paired against the YES mid of the same quote. The pre-registered stop rul
 STOP-RULE.md reads the paired difference.
 
     python forecast_score.py update    # fetch resolutions, append final ones to forecast_outcomes.jsonl
-    python forecast_score.py report    # text report + stop-rule status (local, offline)
+    python forecast_score.py report    # official score + exploratory calibration (offline)
+    python forecast_score.py shadow    # JSONL replay of frozen inputs and blends (offline)
 
 `update` needs the network (Gamma, no key); `report` only reads committed files.
 """
@@ -22,6 +23,7 @@ import requests
 
 HERE = Path(__file__).resolve().parent
 DECLINES = HERE / 'declines.jsonl'
+BETS = HERE / 'bets.jsonl'
 OUTCOMES = HERE / 'forecast_outcomes.jsonl'
 CLUSTERS = HERE / 'forecast_clusters.json'  # operator map: event_id or market_id -> story label
 GAMMA = 'https://gamma-api.polymarket.com/markets'
@@ -194,22 +196,36 @@ def render_text(fcs, joined, rule, overrides=None):
     return '\n'.join(lines)
 
 
-def report(declines=DECLINES, outcomes=OUTCOMES):
+def report(declines=DECLINES, outcomes=OUTCOMES, bets=BETS):
     fcs = forecasts(read_jsonl(declines))
-    joined = join(fcs, read_jsonl(outcomes))
+    results = read_jsonl(outcomes)
+    joined = join(fcs, results)
     overrides = load_clusters()
     rule = stop_rule(score(joined, overrides))
-    return render_text(fcs, joined, rule, overrides), rule
+    primary = render_text(fcs, joined, rule, overrides)
+    # Keep the official result and status file available even if the optional replay fails.
+    try:
+        import shadow_calibration as shadow
+        stories = {r['market_id']: cluster_of(r, overrides) for r in joined}
+        comparison = shadow.render(shadow.rows(fcs, results, read_jsonl(bets)), stories)
+    except (ImportError, OSError, KeyError, TypeError, ValueError) as error:
+        comparison = f'Shadow calibration unavailable ({type(error).__name__})'
+    return primary + '\n\n' + comparison, rule
 
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('command', choices=['update', 'report'])
+    ap.add_argument('command', choices=['update', 'report', 'shadow'])
     ap.add_argument('--status-file', help='report: write the stop-rule status word here')
     args = ap.parse_args(argv)
     if args.command == 'update':
         added = update()
         print(f'forecast outcomes added: {len(added)}')
+        return 0
+    if args.command == 'shadow':
+        import shadow_calibration as shadow
+        for row in shadow.rows(forecasts(read_jsonl(DECLINES)), read_jsonl(OUTCOMES), read_jsonl(BETS)):
+            print(json.dumps(row, allow_nan=False))
         return 0
     text, rule = report()
     print(text)
