@@ -417,6 +417,12 @@ not a review.
    `continue`, `stop`, `agent_beats_market`; STOP-RULE.md). `stop` or `agent_beats_market`
    makes the recommendation a decision for the user, not a wait. Do not move the looks or
    the CI level: the rule is pre-registered.
+   Include one short operator-only line in the private report on **shadow calibration**
+   from that same command. Give the prospective binary counts and Brier scores for
+   agent, 75/25, 50/50 and market separately for declines and placed bets. If none
+   have settled, say so. Label any historical replay exploratory. When discussing
+   extreme misses, include the number of affected stories where available. Keep
+   these comparisons out of agent inputs, trade decisions and the stop rule.
    **Maintain `forecast_clusters.json` every review:** read the new receipts in
    `declines.jsonl` and map each market (or its Polymarket event) that shares a real-world
    story with another to one label (same war, same election day, same company saga). When in

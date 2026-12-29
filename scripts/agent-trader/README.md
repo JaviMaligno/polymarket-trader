@@ -226,6 +226,30 @@ are documented in `lessons.md`.
   `metrics.jsonl`, with no new `## Run` section in `lessons.md`. `run-local.sh --agent` applies
   the same check to a local run.
 
+## Operator calibration
+
+Run `python forecast_score.py report` offline to see the registered result followed by
+the exploratory Brier scores. The weekly log and operator email use this same report.
+`python forecast_score.py shadow` replays each forecast as JSONL, including unresolved
+rows. The existing logs are the permanent record. Replay never fetches a quote or
+writes to the track record.
+
+The two fixed blends use 75% agent plus 25% market and 50% of each, always in YES
+probabilities. Each sample includes the raw agent and market benchmarks. Declines
+use the first numeric forecast and quote midpoint per market, as in the official
+score. Placed bets use the recorded `my_prob_yes` and `market_yes_price` at entry,
+even for a NO bet. A market may appear in both samples. Keep them separate.
+Only binary settlements enter Brier scores. Open and void observations stay in
+the total. Lower Brier is better.
+
+The historical replay covers forecasts made before 2026-12-29 UTC, including those
+that settle later. The prospective comparison starts on that date. For agent
+confidence of at least 90% in either outcome, compare observed misses with the
+mean predicted chance of a miss. Related markets can fail together, so the decline
+diagnostic also counts distinct stories using the same map as the official score.
+These descriptive comparisons never select a weight, change a bet, or enter the
+registered stop rule.
+
 ## CI
 
 Schedules: Mondays and Thursdays 13:07 UTC (Thursday added 2026-11-02 to raise the bet rate),
