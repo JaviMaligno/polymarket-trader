@@ -12,64 +12,87 @@ decisions. Older detail lives in git history.
 
 ## Estado actual
 
-_Updated 2026-12-28 (cloud routine, chained from run 52406911503/1 — Mon 12-28 cron, Run 41, the
-second research run under Sonnet 5.6)._
+_Updated 2026-12-31 (cloud routine, chained from run 53033537526/1 — Thu 12-31 cron, Run 42, the
+third research run under Sonnet 5.6)._
 
-- **Record:** 23 bets, 18 resolved, 11-7, P&L −$48.35, bankroll $951.65, verdict `too_few`
-  (mean −$2.69/bet, CI [−11.46, +6.17]). **5 open ($125):**
-  - Bet 19, NO 678416 (Avengers top 2026 gross) at 0.880: YES 0.0015, effectively won (+$3.20,
+- **Record:** 24 bets, 20 resolved, 13-7, P&L −$25.27, bankroll $974.73. **Verdict bar reached:
+  n=20, `no_edge`** (mean −$1.26/bet, 95 % CI [−9.16, +6.63]: straddles 0, so no evidence either
+  way). Brier on own bets 0.159 vs market 0.131 (agent worse). **4 open ($100):**
+  - Bet 19, NO 678416 (Avengers top 2026 gross) at 0.880: YES 0.0005, effectively won (+$3.20,
     ends 2027-01-08).
-  - Bet 20, YES 2431414 (OpenAI best Arena text model, style control off) at 0.602: now 0.868/0.869;
-    Arena Dec 28 (agent): GPT-6.3 Astra 1,551, Gemini 4 Carbon 1,531. If won +$16.03, lost −$25.50.
-  - Bet 21, NO 7506658 (Hasina enters Bangladesh by Dec 31) at 0.780: YES 0.011/0.014; France 24
-    Dec 28: denied entry at Petrapole. If won +$7.05, lost −$25.00.
-  - Bet 22, YES 7488575 (no US strike on Iranian land through Dec 31) at 0.820: now 0.91/0.92. The
-    US struck Cuba on Dec 28, not Iran. If won +$5.49, lost −$25.00.
-  - Bet 23, NO 8091304 (House passes articles of impeachment by Jan 31) at 0.900 (1 − bid 0.10),
-    p̂ 0.01 (reviewer 0.02), fee $0.025; if won +$2.75, lost −$25.03. Criterion verified on Gamma
-    (passage only). Weak point: the market at 0.115 prices a forced privileged vote after the Cuba
-    strikes; the agent's own family of "leadership will not act fast" reads is the same tone-reading
-    that just failed on Cuba (below). Concentration OK: five different stories.
+  - Bet 22, YES 7488575 (no US strike on Iranian land through Dec 31 IRST) at 0.820: **YES 0.0055**,
+    collapsed 0.89→0.04 at 01:00 UTC Dec 31 ($2M 24 h volume), UMA NO proposal under repeated
+    dispute, Gamma not closed. Cause not identified by the agent nor by this review (reports of Dec
+    31: Trump *weighing* new strikes, NYT; last confirmed action a Dec 28 strike on a sea drone in
+    Hormuz, which is maritime and does not qualify). If lost −$25.00 → n=21, P&L −$50.27.
+  - Bet 23, NO 8091304 (House passes impeachment by Jan 31) at 0.900: YES 0.075. If won +$2.75.
+  - Bet 24, YES 8102656 (no further US strike on Cuban soil through Jan 31) at 0.570, p̂ 0.70,
+    reviewed edge +0.13, fee 0. First proposal vetoed (omitted Cuba's denial of talks), resubmitted
+    at 0.70. If won +$18.86, lost −$25.00. **Shares the `us-cuba-2026` cluster with Bet 23**
+    (escalation in Cuba is the path to a forced impeachment vote) and the agent did not discuss it;
+    both also ride the same Trump-strike hazard as Bet 22.
 - **Regime:** since 2026-12-22 (operator, #368) Sonnet 5.6 for researcher and reviewer. Mon + Thu
-  13:07 UTC; Run 41 started ~10.2 h late. Count of this regime: 3 placed (Bets 21-23), 0 resolved.
-- **Funnel (Run 41):** 6 candidates, 6 stories (target met exactly, so no resume), 20 pages with
-  content in one pass (278 s, vs 62 pages / 22 candidates in Run 40), 20 searches, decoder 133/136,
-  2 insufficient-evidence (Commanders: game not played; Huang: NYT/Reuters/BBC blocked), 1 proposal,
-  1 review, 1 bet, audit complete. Three declines rest on one opened page each (the agent says so).
-  Runs since 11-30: Bets 19-23 ≈ 1 bet/week.
-- **Forecast scoring:** 50 forecasts, 21 resolved / 12 stories, Brier agent 0.3375 vs market 0.3154
-  (diff +0.022, 97.5 % CI [−0.011, +0.063]), `collecting` (first look at 50 / 25 stories; ~Feb 2027).
-  The two new resolutions are Run 40's Cuba declines (p_yes 0.015 and 0.01, market ~0.07, resolved
-  YES after the Dec 28 strike): the 0.05 bar alone kept them from being −$50. Lessons correction +
-  rule folded.
-- **Verdict bar arrives Jan 1-2:** Bets 20-22 end Jan 1 → 21 resolved. Reads `no_edge` in every case
-  (all three win: mean ≈ −$0.94/bet over 21). The review that reaches it brings the decision with
-  numbers; forecast scoring stays the headline (12-01).
-- **Cloud network:** Gamma, CLOB, job logs and `gh api` (REST) work.
+  13:07 UTC; Run 42 started ~7.4 h late. Count of this regime: 4 placed (Bets 21-24), 1 resolved
+  (Bet 21 won).
+- **Funnel (Run 42):** 5 stories in pass 1 (one short), resumed once → 7 stories; 42 pages with
+  content (36 before resume), 37 searches, 61 fetches, 687 s, decoder 184/200; 1 proposal vetoed and
+  corrected, 1 bet, 6 declines (Russia-Ukraine meeting 0.77 vs cons. 0.74, Alcaraz, Ornn B200, Israel
+  -Iran concentration veto, ECB Feb, Fed Jan). Runs since 11-30: Bets 19-24 ≈ 1.2 bets/week.
+- **Forecast scoring:** 54 forecasts, 24 resolved / 13 stories, Brier agent 0.2970 vs market 0.2815
+  (diff +0.016, 97.5 % CI [−0.015, +0.055]), `collecting` (first look at 50 / 25 stories; ~Feb-Mar
+  2027). Shadow: no prospective binary settled yet; historical (exploratory) declines agent 0.297 /
+  75-25 0.292 / 50-50 0.288 / market 0.281; bets 0.159 / 0.146 / 0.137 / 0.131. ≥90 % confidence
+  misses 5/10 across 3 of 7 stories.
+- **Decision state:** the bet verdict (`no_edge`, CI straddles 0) does not trigger anything; the
+  pre-registered decision is the STOP-RULE first look (12-01: forecast scoring is the headline).
+  Recommendation sent: keep running, no regime change.
+- **Cloud network:** Gamma, CLOB, job logs and `gh api` (REST) work; pbs.org blocked.
 
 ### ⏰ Pendientes
 
-1. **Bets 20, 21, 22 post-mortems (Jan 1-4; Bet 22's market stays open to Jan 3 IRST):** Bet 20 —
-   if it loses, lessons correction on the leaderboard view. Bet 21 — expected win; note the market
-   held 0.25 until Dec 27 against p̂ 0.04. Bet 22 — if a strike happens, note the uncaused Dec 24
-   repricing it faded and the Cuba strike as a precedent.
-2. **Verdict at n≥20 (first review after Jan 1):** bring the decision (it reads `no_edge`) with the
-   forecast state and the first resolutions of the Sonnet 5.6 regime.
+1. **Bet 22 settlement (Jan 1-5):** UMA disputed. When it settles, post-mortem: if NO, find the
+   qualifying strike and its hour vs the 01:00 UTC repricing; the agent's own 12-24 note faded an
+   "uncaused" repricing — if it repeats, a lessons correction on unexplained collapses on hazard
+   markets. If YES, note the dispute.
+2. **Verdict at n≥21:** recompute after Bet 22 settles (−$2.39/bet if lost). Answer to the operator
+   on the 12-31 email, if any.
 3. **Bet 19 post-mortem (~Jan 8):** expected win; note p̂ 0.02 vs a market that traded 0.12-0.45;
    fold the Run 31 calendar-year/domestic rule then.
-4. **#369 effect:** no wide-spread candidate in Run 41, so untested. Check at the next run that has one.
-5. **Run depth (Run 42):** Run 41 had 6 candidates and 20 pages, a third of Run 40. If Run 42 again
-   lists ≤6 candidates, check whether step 2's filter shrank (holiday market supply vs a harness
-   cause) before calling it discipline.
-6. **Bet 23 (Jan 3-31):** watch for a Judiciary markup or leadership backing a floor vote (the
-   falsifier). Post-mortem at resolution (~Feb 1).
+4. **#369 effect:** no wide-spread candidate in Runs 41-42, untested. Check at the next run with one.
+5. **Run depth:** Run 42 recovered (42 pages, 7 stories after resume). CLOSED unless it shrinks again.
+6. **Bet 23 + Bet 24 (Jan 3-31):** same Cuba story. A new US strike on Cuba loses Bet 24 and raises
+   Bet 23's risk. If Run 43 proposes a third Cuba/Trump-strike bet, check the concentration veto.
+   Post-mortems ~Feb 1.
 7. **`forecast_clusters.json`:** extend every review with the new `declines.jsonl` receipts.
-8. **Near-miss band (all resolve Dec 31, check Jan 1-2):** 1796706 Lutnick, 666659 Hegseth,
-   7287077 Huang, 5426105 Syria-Yemen.
+8. **Near-miss band:** 1796706 Lutnick, 666659 Hegseth, 7287077 Huang at YES ≤0.0015, 5426105
+   Syria-Yemen 0.008 (UMA disputed) — none closed yet; confirm settlement at the next review.
 9. **Review fire on skipped catch-up (PR #363):** confirm the 2027-01-02 catch-up skips and fires
    nothing.
 
 ## Histórico
+
+### 2026-12-31 — cloud routine, chained from run 53033537526/1 (Thu 12-31 cron, Run 42)
+
+<!-- reviewed-run: 53033537526/1 -->
+
+- Step 0: run 53033537526 attempt 1 (schedule, created 20:29 UTC, ~7.4 h late; start SHA ae11103,
+  track-record commit 3d33e67) ran the LLM: AGENT_OK=1, `## Run 42`, model
+  `anthropic/claude-sonnet-5.6`, 37 searches, 61 fetches, 42 with content over 2 passes, 687 s,
+  decoder 184/200, lessons guard OK, entry audit 1 entry, no failure signatures (the `--oprator`
+  line is a workflow test). Job finished 20:41 UTC; review-delivery still running when inspected.
+- Integrity OK: 24 rows, settlement formula matches on 20 resolved, Σpnl −$25.27 = metrics 12-31
+  row ($974.73). Bets 20 (+$16.03) and 21 (+$7.05) settled in the run; Bet 22 open (UMA disputed).
+- Bet 24: criterion re-read on Gamma (air/missile strike on Cuban land; maritime, airspace, threats
+  excluded); entry 0.57 = ask, fee 0. Not in the agent's text: same cluster as Bet 23. Declines
+  checked against receipts, all below the bar. No injected instructions in run text. Blind intact;
+  suite 354 OK.
+- ⏰ closed: Bets 20, 21 post-mortems (both won; thesis won: no rival passed OpenAI; no physical
+  entry by Hasina); run depth CLOSED (Run 42 recovered). Verdict bar reached (n=20, `no_edge`, CI
+  straddles 0). Bet 22 → ⏰1 (disputed). Near-miss band → ⏰8 (not settled yet).
+- Done: observation row (Run 42); clusters +3 (8102656 Cuba, 7703285 Russia-Ukraine, 7277907 Ornn);
+  1 rule in `rules.md` (disclose contrary statements before `record`). No lessons correction (no
+  resolved bet exposed a missed process error).
+- Asked: confirm "keep running to the STOP-RULE first look" (default if no answer).
 
 ### 2026-12-28 — cloud routine, chained from run 52406911503/1 (Mon 12-28 cron, Run 41)
 
