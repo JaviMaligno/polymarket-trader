@@ -1993,3 +1993,41 @@ State (this run's `summary`): 23 bets, 11-7 resolved, P&L net -$48.35, bankroll 
 ### Review correction — Run 41 (2026-12-28)
 
 - **Two Run 40 forecasts were confidently wrong.** On Dec 24 Run 40 declined 1107582 ("US strike on Cuba by December 31?", p_yes 0.015) and 1439093 ("US x Cuba military clash in 2026?", p_yes 0.01) as "no imminent action" after Trump said he would figure out Cuba over the next few weeks. The market held about 0.07; the US struck Cuba on Dec 28 and both resolved YES. The 0.05 bar (conservative edges +0.045 and +0.040) is all that kept them from being two $25 losses. A stated timeline of "weeks" leaves the near window open; a p_yes under 0.03 on an action a leader is publicly weighing needs a concrete blocker (a stated decision against, a legal or logistical impossibility), not the absence of an announced date. Rule added to `rules.md`.
+
+## Run 42 — 2026-12-31 (one new bet: US–Cuba ceasefire through Jan 31; four open positions, one likely lost)
+
+State (this run's `summary` after recording): 24 bets, 13-7 resolved, P&L net -$25.27, bankroll $974.73, Brier 0.1594, $100 at risk. Mark-to-market 14-8, bankroll $953.14.
+
+**Resolved since Run 41:** Bet 20 (2431414, YES @ 0.602, p 0.78) won, +$16.03: no rival passed OpenAI. Bet 21 (7506658, NO @ 0.780, p_yes 0.04) won, +$7.05: the thesis (physical entry, not an announced homecoming) held.
+
+**Open positions (this run's `positions`; history from `history --open`):**
+- Bet 19, NO on 678416: entry(held) 0.880, mark(held) 1.000, delta(held) +0.119, edge@entry +0.100, if won +3.20, if lost -25.21 (977.93 / 949.52). (1) The other side's case was Doomsday hype. (2) History: 0.121 at entry (2026-11-26), max 0.447 on 2026-12-14, 0.001 latest, so the news was not all in the entry price. (3) Criterion is 2026 domestic gross; resolves 2027-01-08. (4) Strengthened on price, not confirmed; falsified if Doomsday's 2026 total passes the leader's. No new box-office research.
+- Bet 22, YES on 7488575 (US–Iran ceasefire): entry(held) 0.820, mark(held) 0.005, delta(held) -0.815, edge@entry +0.130, if won +5.49, if lost -25.00 (980.22 / 949.73). (1) The sellers had something I have not identified: hourly YES went 0.890 (00:00Z Dec 31) to 0.040 (01:00Z); the Jan 15 sibling went 0.480 to 0.040 in the same hour. (2) History: 0.835 at entry, max 0.935 on Dec 30, 0.004 latest. (3) The window ended 23:59 IRST Dec 31; gamma shows a NO proposal under repeated dispute. (4) Heavily weakened, priced as lost, not resolved. The pages I opened (CNBC, Al-Monitor, Gulf News, Al Jazeera) report no strike on Iranian land; WaPo and ISW returned 403, NYT unfetchable. Cause not established; post-mortem it at resolution.
+- Bet 23, NO on 8091304 (impeachment): entry(held) 0.900, mark(held) 0.925, delta(held) +0.025, edge@entry +0.090, if won +2.75, if lost -25.02 (977.48 / 949.71). (1) Any member can force a privileged resolution. (2) History: the series shows 0.500 on Dec 28 (creation-day point), 0.105 on Dec 29, 0.075 latest. (3) YES needs a House vote to pass articles before Jan 31. (4) Unchanged; falsified by leadership scheduling articles. No new research.
+- Bet 24 (new), YES on 8102656: entry(held) 0.570, edge@entry +0.130, no mark yet, if won +18.86, if lost -25.00 (993.59 / 949.73).
+
+**Bet 24 — YES "US x Cuba effective ceasefire continues through Jan 31" @ 0.570, $25, p_hat_yes 0.70, reviewed edge +0.130, fee 0.** Family (ii), hazard rate. YES = no further US air or missile strike on Cuban soil. War-powers letter describes a strike on one drone facility and leaves further action open (CBS, opened); the much bigger response Trump threatens is tied to a Cuban offensive move (ABC, opened); Cuba denies any structured dialogue (Yahoo, CNBC, opened). Counter: "we're not finished", patience "not unlimited", a stated regime-change aim, and thousands of Americans whose evacuation could remove a constraint. Falsified by a dated US ultimatum, new target planning, or a second strike. Risk: this is the same kind of judgment-based strike hazard as bet 22, which is priced to lose, and Run 40 underrated a strike on Cuba.
+
+**First proposal vetoed, then corrected.** I wrote at p 0.75 that Rubio was still negotiating. I had already opened the Yahoo page quoting Cuba's deputy foreign minister denying any negotiation and left it out. The reviewer caught it. I resubmitted with the denial disclosed, the scenarios reweighted and p 0.70.
+
+**Declined (receipts recorded, criteria read):**
+- Russia–Ukraine senior meeting by Jan 31 (7703285): ask 0.77, p 0.82, conservative 0.74. Kremlin announced an Abu Dhabi round (Tribune, opened); Arakhamia expects the second half of January, date undecided (UNN, opened). Jan 15 sibling 0.325. An Iran strike could disrupt a Gulf venue. Worth another look once a date is set.
+- Alcaraz, Australian Open (7288138): FanDuel -195 on Dec 16 (Sportsbook Review, opened), before the Dec 29 right-knee concern (Tennis Now, opened). p 0.55 at ask 0.56: no edge.
+- Ornn B200 January average above $7.00 (7277907): $7.77 on Dec 30, down 16% in 30 days (data.ornn.com); p 0.83 at ask 0.836.
+- Israel–Iran ceasefire through Jan 31 (7669610): concentration with bet 22; null estimate.
+
+**Coverage:** five stories (Cuba, Russia-Ukraine, Australian Open, Ornn, Iran), below the six target. In the mid-priced list the other items I saw were the same stories, crypto price paths, or Fed markets (rules say skip). Ornn got one page. `coverage` passed with no gaps.
+
+**Proposed rules:** Before `record`, check each factual claim a scenario rests on against every page opened, and put any denial or contrary statement into the proposal and the weights. (Run 42: first Cuba proposal vetoed for omitting Cuba's denial of talks.)
+
+**Running record:** 24 bets, 13-7 resolved, 4 open ($100 at risk); P&L net -$25.27; bankroll $974.73.
+
+### Continued research
+
+Added two stories unrelated to any open position. No new bet.
+- ECB no change in February (6404228): ask 0.91, p 0.95, conservative 0.92: below threshold. Decided by InternationalFinance (opened): markets put the next hike at about 60% by March; ING (opened) doubts further tightening.
+- Fed +25bp in January (3215013): ask 0.91, p 0.89, conservative 0.86: below threshold. Decided by FinanceFeeds (opened): CME FedWatch 87.3% on Dec 31; Motley Fool (opened) 85%.
+- Blocked (403), not counted: Morningstar, MLQ (Stournaras on a February pause), FXStreet.
+- `coverage` passed after the merge. Stories covered now: US–Cuba, Russia–Ukraine, Australian Open, Ornn, Iran, ECB, Fed; this replaces the "five stories" line above.
+
+**Running record:** 24 bets, 13-7 resolved, 4 open ($100 at risk); P&L net -$25.27; bankroll $974.73.

@@ -19,3 +19,6 @@
 {"market_id": "678445", "outcome": "NO", "event_id": null, "checked_on": "2026-12-24"}
 {"market_id": "1107582", "outcome": "YES", "event_id": null, "checked_on": "2026-12-28"}
 {"market_id": "1439093", "outcome": "YES", "event_id": null, "checked_on": "2026-12-28"}
+{"market_id": "2431414", "outcome": "YES", "event_id": null, "checked_on": "2026-12-31"}
+{"market_id": "2431412", "outcome": "NO", "event_id": null, "checked_on": "2026-12-31"}
+{"market_id": "2431413", "outcome": "NO", "event_id": null, "checked_on": "2026-12-31"}
